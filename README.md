@@ -35,7 +35,7 @@ Then play your set: stems, lyrics and chords, a generated band, and MIDI cues th
 <a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux (AppImage)"></a>
 <a href="https://github.com/grzmol/VLTN-Tone-Studio/releases/download/v1.0.0/vltn-tone-studio-1.0.0-amd64.deb"><img src="https://img.shields.io/badge/Linux-.deb-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian and Ubuntu (.deb)"></a>
 
-<sub>Also runs in Chrome & Edge &nbsp;·&nbsp; <a href="#install">Install notes</a> &nbsp;·&nbsp; <a href="https://github.com/grzmol/VLTN-Tone-Studio/releases">All versions and release notes</a></sub>
+<sub>Also runs in Chrome & Edge, <a href="https://groovegurus.github.io/VLTN-Tone-Studio/">open it in the browser</a> &nbsp;·&nbsp; <a href="#install">Install notes</a> &nbsp;·&nbsp; <a href="https://github.com/grzmol/VLTN-Tone-Studio/releases">All versions and release notes</a></sub>
 
 <br>
 
@@ -510,6 +510,7 @@ Supported devices:
 | **Windows** | Run `…-x64.exe`. SmartScreen warns about an unsigned app: choose *More info* → *Run anyway*. |
 | **macOS** | `…-arm64.dmg` for Apple silicon, `…-x64.dmg` for Intel. The app isn't signed yet. If macOS says it is damaged or can't be opened, run this once after copying it to Applications:<br>`xattr -dr com.apple.quarantine "/Applications/VLTN Tone Studio.app"` |
 | **Linux** | `sudo apt install ./vltn-tone-studio-…-amd64.deb`, or make the `.AppImage` executable and run it. MIDI needs access to `/dev/snd/seq` (the `audio` group on some distros); *Device › Diagnostics* shows what is missing. |
+| **Browser** | No install: open <https://groovegurus.github.io/VLTN-Tone-Studio/> in Chrome or Edge 153 or newer on a desktop computer and allow MIDI access when asked. Presets and collections stay in that browser, so export a backup before clearing its site data. TONE3000, the song library folder, opening files by path and updates need the desktop app, and stem and lyrics separation are slower (one thread). Add `?mock` to try it without a pedal. |
 | **Updates** | When a new version is out, the app asks at launch whether to install it. The Windows installer and the AppImage update in place; on macOS and with the `.deb`, the app opens the release page. |
 
 <br>

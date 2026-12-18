@@ -1,0 +1,58 @@
+# Publishes the browser build (app/vite.web.config.ts) to GitHub Pages on every push to main.
+# Turn it on once in the repository: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# GitHub Pages sends no COOP/COEP headers, so the page is not cross-origin isolated and the stem and lyrics
+# workers run WASM on one thread (worker-core.ts, lyrics-worker.ts); everything else works as in `npm run web`.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26"
+  # See ci.yml: the onnxruntime-node CUDA archive returns 404 and the app never uses CUDA.
+  npm_config_onnxruntime_node_install_cuda: skip
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: npm ci
+      - run: npx vite build --config vite.web.config.ts --outDir ../../out/web --emptyOutDir
+        env:
+          WEB_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: app/out/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
