@@ -8,6 +8,8 @@ import { pdfjsAssets } from "./scripts/pdfjs-assets";
 
 export default defineConfig({
   root: resolve("src/renderer"),
+  // GitHub Pages serves the site under /<repository>/; pages.yml passes that path. Locally the app is at the root.
+  base: process.env.WEB_BASE ?? "/",
   resolve: { alias: { "@": resolve("src/renderer/src"), "@shared": resolve("src/shared") } },
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss(), pdfjsAssets()],
   worker: { format: 'es' },

@@ -2,6 +2,11 @@
 
 All notable changes to VLTN Tone Studio. Versions match `app/package.json` and the GitHub Releases. The release workflow copies the section of the version it publishes into the release notes.
 
+## [Unreleased]
+
+### Added
+- **Use it in the browser without installing.** Every push to `main` publishes the browser build to GitHub Pages, at <https://groovegurus.github.io/VLTN-Tone-Studio/>. It needs Chrome or Edge 153 or newer on a desktop computer. Presets and collections are kept in that browser, and TONE3000, the song library folder and updates still need the desktop app. Stem and lyrics separation run on one thread there, so they are slower than in the desktop app ([Install](README.md#install)).
+
 ## [1.0.0] - 2026-11-20
 
 ### Added
