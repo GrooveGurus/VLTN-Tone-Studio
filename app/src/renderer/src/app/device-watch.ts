@@ -58,9 +58,9 @@ export function useDeviceWatch(): void {
       const prev = last;
       last = next;
       const device = useDevice.getState().device;
-      if (e.events & NOTIFY.SETTINGS && prev) notifyPedal(settingsNotice(device));
       const { writing, lastWriteAt } = useScenes.getState();
       const echo = writing || Date.now() - lastWriteAt < OWN_ECHO_MS;
+      if (e.events & NOTIFY.SETTINGS && prev && !echo) notifyPedal(settingsNotice(device));
       const notice = pedalEventNotice(prev, echo ? { ...next, savedScenes: prev?.savedScenes ?? next.savedScenes } : next, device);
       if (notice) notifyPedal(notice);
     });

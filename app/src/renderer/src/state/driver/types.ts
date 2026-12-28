@@ -2,7 +2,7 @@
 // (state/device.ts) talks only to this interface. Gp5Driver adapts Gp5Session; the GP-200 family gets its own driver.
 import { DEVICE_KEYS, profileFor, type DeviceFamily, type DeviceKey } from "@shared/devices";
 import type { ModGuest, ModSettings, Scene, ScenePre2, SceneRecord } from "@/gp200/lib/mod-service.mjs";
-import type { BackupEntry, DeviceFeature, ExpEdit, ExpSettings, GlobalEq, GlobalName, GlobalRecord, Globals, ModFirmware, SlotName } from "../device-types";
+import type { BackupEntry, DeviceFeature, ExpEdit, ExpSettings, GlobalEq, GlobalName, GlobalRecord, Globals, ModFirmware, SimulatedMod, SlotName } from "../device-types";
 
 export type { DeviceFeature };
 
@@ -176,11 +176,13 @@ export interface DeviceDriver {
   readScenes?(slot: number): Promise<SlotScenes>;
   /**
    * "modScenesWrite": write the scene record of `slot` (verified by reading it back; retried while the pedal is busy).
-   * No scene and no PRE 2 deletes the record. Writing the active slot sends the pedal back to the base.
+   * No scene, PRE 2 or momentary CTRL deletes the record. Writing the active slot sends the pedal back to the base.
    */
-  writeScenes?(slot: number, scenes: (Scene | null)[], pre2: ScenePre2 | null): Promise<SlotScenes>;
+  writeScenes?(slot: number, scenes: (Scene | null)[], pre2: ScenePre2 | null, momentary?: number, sweeps?: SceneRecord["sweeps"]): Promise<SlotScenes>;
   /** "modSettings": the mod's own settings (factory values when the pedal never stored them). */
   readModSettings?(): Promise<ModSettings>;
+  /** "modSettingsWrite": change some of them; resolves with what the pedal reads back (throws when it didn't keep one). */
+  writeModSettings?(settings: Partial<ModSettings>): Promise<ModSettings>;
   /** "modGuests": the effects of other blocks the mod offers in `block` (0-10). */
   readModGuests?(block: number): Promise<ModGuest[]>;
 }
@@ -192,5 +194,5 @@ export interface DriverOptions {
   /** The port went away (unplugged, switched off) */
   onDisconnect: () => void;
   /** Simulator only: the simulated pedal runs the GrooveGurus mod (GP-200 family) */
-  simulatedMod?: boolean;
+  simulatedMod?: SimulatedMod;
 }

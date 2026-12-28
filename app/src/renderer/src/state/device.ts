@@ -30,6 +30,7 @@ import {
   type PresetEdits,
   type PresetState,
   type SlotName,
+  SimulatedMod,
 } from "./device-types";
 import { t } from "@lingui/core/macro";
 
@@ -57,7 +58,7 @@ let driver: DeviceDriver | null = null;
 /** Model the simulator plays; kept for later `connect("mock")` calls in this session. */
 let mockDevice: DeviceKey = DEFAULT_DEVICE;
 /** The simulated GP-200 runs the GrooveGurus mod (`?mock=gp200mod`); kept like mockDevice. */
-let mockMod = false;
+let mockMod: SimulatedMod = false;
 let reconnects = 0;
 let userDisconnected = false;
 let resyncTimer: number | undefined;

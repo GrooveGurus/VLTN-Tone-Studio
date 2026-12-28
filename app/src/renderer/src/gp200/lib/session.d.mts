@@ -1,5 +1,5 @@
 // Type declarations for session.mjs (the JS stays the tested source of truth; keep these in sync).
-import type { ModGuest, ModHello, ModNotify, ModSettings, Scene, ScenePre2, SceneListEntry, SceneRecord } from "./mod-service.mjs";
+import type { CtrlSweep, ModGuest, ModHello, ModNotify, ModSettings, Scene, ScenePre2, SceneListEntry, SceneRecord } from "./mod-service.mjs";
 import type { Bytes, ChainDef, DecodedRecord, ExpSlotDef, GlobalName, Gp200FamilyKey, HeaderRecord, Message } from "./protocol.mjs";
 
 export type { Gp200FamilyKey };
@@ -170,11 +170,12 @@ export class Gp200Session extends EventTarget {
   ): Promise<{ slot: number | null; owner: number; bytes: Uint8Array | null; record: SceneRecord | null; error?: string }>;
   writeScenes(
     slot: number,
-    data: Uint8Array | { scenes: (Partial<Scene> | null)[]; pre2?: ScenePre2 | null },
+    data: Uint8Array | { scenes: (Partial<Scene> | null)[]; pre2?: ScenePre2 | null; momentary?: number; sweeps?: (CtrlSweep | null)[] | null },
     opts: { confirm: true; verify?: boolean },
   ): Promise<{ slot: number; bytes: Uint8Array }>;
   deleteScenes(slot: number, opts: { confirm: true }): Promise<void>;
   readModSettings(): Promise<ModSettings & { stored: boolean }>;
-  writeModSettings(settings: Partial<ModSettings>, opts: { confirm: true }): Promise<void>;
+  /** Changes only `settings`, reads back; "verify" when the pedal didn't keep one. */
+  writeModSettings(settings: Partial<ModSettings>, opts: { confirm: true }): Promise<ModSettings & { stored: boolean }>;
   modGuests(block: number | string): Promise<ModGuest[]>;
 }

@@ -82,7 +82,7 @@ describe("Gp200Driver sync", () => {
   it("a pedal running the GrooveGurus mod answers HELLO: firmware label and mod features", async () => {
     const d = await simulate("gp200", { mod: true });
     const snap = await d.sync();
-    expect(snap.mod).toEqual({ label: "GrooveGurus C0.8.4", name: "cenas", letter: "C", version: "0.8.4", base: "V182", sceneRecords: { used: 0, free: 42, total: 42 } });
+    expect(snap.mod).toEqual({ label: "GrooveGurus C0.8.4", name: "cenas", letter: "C", version: "0.8.4", base: "V182", sceneRecords: { used: 0, free: 42, total: 42 }, caps: { gestures: false, suite: false, tapDisabled: true, boxesDefault: false } });
     expect(d.features).toEqual(expect.arrayContaining(["modScenes", "modSettings", "modGuests", "globalEq"]));
   });
 
@@ -90,6 +90,11 @@ describe("Gp200Driver sync", () => {
     const d = await simulate("gp200", { mod: { version: "1.0.0" } });
     expect((await d.sync()).mod).toMatchObject({ label: "GP-Snap 1.0.0", name: "cenas", version: "1.0.0" });
     expect(d.features).toContain("modScenesWrite");
+  });
+
+  it("the GP-200LT's mod shows under its own name", async () => {
+    const d = await simulate("gp200lt", { mod: { version: "0.2.0", firmwareTag: "LT18" } });
+    expect((await d.sync()).mod).toMatchObject({ label: "GP-Snap LT 0.2.0", caps: { gestures: true, suite: true, tapDisabled: true } });
   });
 
   it("the simulatedMod option runs the mod in the simulator (?mock=gp200mod)", async () => {

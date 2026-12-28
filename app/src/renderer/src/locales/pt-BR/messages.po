@@ -12,6 +12,12 @@ msgstr ""
 msgid " ... ({0} bytes)"
 msgstr " ... ({0} bytes)"
 
+#. placeholder {0}: b.code
+#. placeholder {1}: s.time / 10
+#: src/renderer/src/state/scenes-model.ts:136
+msgid " · {0} {name} to {value} in {1} s"
+msgstr " · {0} {name} até {value} em {1} s"
+
 #. placeholder {0}: describeTimeLeft(left)
 #: src/renderer/src/screens/song/AnalysisJobProgress.tsx:53
 msgid " · {0} left"
@@ -23,7 +29,7 @@ msgstr " · faltam {0}"
 msgid " · {0} messages · {1} s"
 msgstr " · {0} mensagens · {1} s"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:132
+#: src/renderer/src/screens/rig/Scenes.tsx:140
 msgid " · {saved} of 4 saved"
 msgstr " · {saved} de 4 salvas"
 
@@ -41,6 +47,10 @@ msgstr " · atribuir CC"
 msgid " · cannot play: {0}"
 msgstr " · não pode tocar: {0}"
 
+#: src/renderer/src/state/scenes-model.ts:142
+msgid " · momentary"
+msgstr " · momentâneo"
+
 #: src/renderer/src/screens/song/PerformanceTransport.tsx:194
 msgid " · Next:"
 msgstr " · A seguir:"
@@ -49,7 +59,7 @@ msgstr " · A seguir:"
 msgid " · nothing is recorded"
 msgstr " · nada é gravado"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:470
+#: src/renderer/src/screens/rig/Scenes.tsx:509
 msgid " · on the pedal"
 msgstr " · no pedal"
 
@@ -81,7 +91,7 @@ msgstr " {0} ct"
 
 #. placeholder {0}: list.orphans
 #. placeholder {1}: list.orphans === 1 ? t`record belongs` : t`records belong`
-#: src/renderer/src/screens/rig/Scenes.tsx:190
+#: src/renderer/src/screens/rig/Scenes.tsx:199
 msgid " {0} scene {1} to no preset."
 msgstr " {0} cena {1} a nenhum preset."
 
@@ -91,7 +101,7 @@ msgid " and {0}"
 msgstr " e {0}"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:940
+#: src/renderer/src/screens/rig/Scenes.tsx:1010
 msgid " and scene {0} stays empty"
 msgstr " e a cena {0} fica vazia"
 
@@ -176,7 +186,7 @@ msgid " The first split with the {0} model downloads it ({missing} MB) once."
 msgstr " A primeira separação com o modelo {0} o baixa ({missing} MB) uma vez."
 
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:133
-#: src/renderer/src/screens/rig/Scenes.tsx:890
+#: src/renderer/src/screens/rig/Scenes.tsx:938
 msgid " The pedal has no undo."
 msgstr " O pedal não tem desfazer."
 
@@ -184,7 +194,7 @@ msgstr " O pedal não tem desfazer."
 msgid " The replaced presets are in Replaced presets."
 msgstr " Os presets substituídos estão em Presets substituídos."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:189
+#: src/renderer/src/screens/rig/Scenes.tsx:198
 msgid " There is no room for the scenes of another preset; delete the scenes of one first."
 msgstr " Não há espaço para as cenas de outro preset; apague antes as cenas de algum."
 
@@ -267,7 +277,7 @@ msgid "; repeats lose their highs"
 msgstr "; as repetições perdem os agudos"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:940
+#: src/renderer/src/screens/rig/Scenes.tsx:1010
 msgid ": saving removes scene {0} from the {pedal}"
 msgstr ": salvar remove a cena {0} do {pedal}"
 
@@ -436,9 +446,9 @@ msgid "{0} chain mix"
 msgstr "Mix da cadeia {0}"
 
 #. placeholder {0}: rows.length
-#. placeholder {0}: sceneRows(base, replacing).length
-#: src/renderer/src/screens/rig/Scenes.tsx:262
-#: src/renderer/src/screens/rig/Scenes.tsx:929
+#. placeholder {0}: sceneRows(base, replacing, baseExtras).length
+#: src/renderer/src/screens/rig/Scenes.tsx:272
+#: src/renderer/src/screens/rig/Scenes.tsx:977
 msgid "{0} changes"
 msgstr "{0} alterações"
 
@@ -630,6 +640,16 @@ msgstr "{0} comando MIDI atrasado"
 msgid "{0} MB freed. The next split with it downloads it again."
 msgstr "{0} MB liberados. A próxima separação com ele o baixa de novo."
 
+#. placeholder {0}: b.code
+#: src/renderer/src/state/scenes-model.ts:185
+msgid "{0} model (the block is off in this scene)"
+msgstr "modelo do {0} (o bloco está desligado nesta cena)"
+
+#. placeholder {0}: b.code
+#: src/renderer/src/state/scenes-model.ts:184
+msgid "{0} model (this scene doesn't use the block, and the preset or another scene does)"
+msgstr "modelo do {0} (esta cena não usa o bloco, e o preset ou outra cena usa)"
+
 #. placeholder {0}: model.label
 #: src/renderer/src/screens/song/stems/SplitOptions.tsx:58
 msgid "{0} model deleted"
@@ -670,7 +690,7 @@ msgid "{0} need the desktop app."
 msgstr "{0} precisam do app desktop."
 
 #. placeholder {0}: p ? t`${pedalName(p.device)} presets have` : t`This preset has`
-#: src/renderer/src/state/device.ts:660
+#: src/renderer/src/state/device.ts:661
 msgid "{0} no EXP settings"
 msgstr "{0} sem configurações de EXP"
 
@@ -699,7 +719,7 @@ msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
 #. placeholder {0}: value.length
-#: src/renderer/src/screens/rig/Scenes.tsx:796
+#: src/renderer/src/screens/rig/Scenes.tsx:835
 msgid "{0} of 16"
 msgstr "{0} de 16"
 
@@ -792,7 +812,7 @@ msgid "{0} presets are"
 msgstr "{0} presets estão"
 
 #. placeholder {0}: pedalName(p.device)
-#: src/renderer/src/state/device.ts:660
+#: src/renderer/src/state/device.ts:661
 msgid "{0} presets have"
 msgstr "{0} presets têm"
 
@@ -974,7 +994,7 @@ msgstr "{base} Ative os Comandos experimentais do pedal nas configurações para
 msgid "{blendable} of {0} blocks share a model and blend; the others stay as they are."
 msgstr "{blendable} de {0} blocos têm o mesmo modelo e se misturam; os outros ficam como estão."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:922
+#: src/renderer/src/screens/rig/Scenes.tsx:970
 msgid "{changes} changes"
 msgstr "{changes} alterações"
 
@@ -994,6 +1014,17 @@ msgstr "{countText} restaurado(s)"
 #: src/renderer/src/screens/song/ChordVoicings.tsx:30
 msgid "{displayChord} · Guitar voicings"
 msgstr "{displayChord} · Formas na guitarra"
+
+#. placeholder {0}: letter(k)
+#. placeholder {1}: scene.name
+#: src/renderer/src/screens/rig/Scenes.tsx:52
+msgid "{effects}. Saved scene {0} · {1}."
+msgstr "{effects}. Cena {0} · {1} salva."
+
+#. placeholder {0}: letter(k)
+#: src/renderer/src/screens/rig/Scenes.tsx:52
+msgid "{effects}. Scene {0} now sounds like the preset, so the pedal keeps no scene there."
+msgstr "{effects}. A cena {0} agora soa como o preset, então o pedal não guarda cena ali."
 
 #: src/renderer/src/screens/rig/order.ts:142
 msgid "{fixedList} stay in front of the amp"
@@ -1247,12 +1278,12 @@ msgstr "{total} MB, baixado"
 msgid "{unsaved} change{0}"
 msgstr "{unsaved} mudança{0}"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:492
+#: src/renderer/src/screens/rig/Scenes.tsx:531
 msgid "{unsaved} differences from the saved preset"
 msgstr "{unsaved} diferenças do preset salvo"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:209
-#: src/renderer/src/screens/rig/Scenes.tsx:519
+#: src/renderer/src/screens/rig/Scenes.tsx:218
+#: src/renderer/src/screens/rig/Scenes.tsx:558
 msgid "{unsaved} unsaved changes"
 msgstr "{unsaved} alterações não salvas"
 
@@ -1283,7 +1314,7 @@ msgstr "{what} precisa do app desktop. No navegador, os presets ficam no armazen
 msgid "{what} reaches the {pedal} when you save."
 msgstr "{what} chega ao {pedal} quando você salva."
 
-#: src/renderer/src/state/device.ts:105
+#: src/renderer/src/state/device.ts:106
 msgid "{what} switches presets on the pedal; save or discard the unsaved changes first"
 msgstr "{what} troca de preset no pedal; salve ou descarte antes as alterações não salvas"
 
@@ -1473,7 +1504,7 @@ msgid "<0>Learning {what}. {press}</0>"
 msgstr "<0>Aprendendo {what}. {press}</0>"
 
 #. placeholder {0}: preview.dropped.join(", ")
-#: src/renderer/src/screens/rig/Scenes.tsx:945
+#: src/renderer/src/screens/rig/Scenes.tsx:1015
 msgid "<0>Left out of the scene:</0> {0}. The {pedal} plays the base's value there."
 msgstr "<0>Fora da cena:</0> {0}. Ali o {pedal} toca o valor da base."
 
@@ -1601,7 +1632,7 @@ msgstr "<0>Resposta destas configurações</0><1>Tracejado antes do capture · c
 msgid "<0>Ring</0>"
 msgstr "<0>Ressoar</0>"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:128
+#: src/renderer/src/screens/rig/Scenes.tsx:136
 msgid "<0>Scenes</0>"
 msgstr "<0>Cenas</0>"
 
@@ -1708,13 +1739,13 @@ msgstr "1 compasso"
 msgid "1 block"
 msgstr "1 bloco"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:262
-#: src/renderer/src/screens/rig/Scenes.tsx:922
-#: src/renderer/src/screens/rig/Scenes.tsx:929
+#: src/renderer/src/screens/rig/Scenes.tsx:272
+#: src/renderer/src/screens/rig/Scenes.tsx:970
+#: src/renderer/src/screens/rig/Scenes.tsx:977
 msgid "1 change"
 msgstr "1 alteração"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:492
+#: src/renderer/src/screens/rig/Scenes.tsx:531
 msgid "1 difference from the saved preset"
 msgstr "1 diferença do preset salvo"
 
@@ -1838,11 +1869,11 @@ msgid "A request failed ({0}): {1}"
 msgstr "Um pedido falhou ({0}): {1}"
 
 #. placeholder {0}: dropped.join(", ")
-#: src/renderer/src/screens/rig/Scenes.tsx:48
+#: src/renderer/src/screens/rig/Scenes.tsx:56
 msgid "A scene can't hold: {0}. {body}"
 msgstr "Uma cena não guarda: {0}. {body}"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:138
+#: src/renderer/src/screens/rig/Scenes.tsx:146
 msgid "A scene is this preset as saved, plus what the scene changes. Play one here to edit it on the Rig, or save what the Rig plays now into one. On the {pedal}, scene mode plays them with the footswitches."
 msgstr "Uma cena é este preset como está salvo, mais o que a cena muda. Toque uma aqui para editá-la no Rig, ou salve numa delas o que o Rig toca agora. No {pedal}, o modo cena as toca pelos footswitches."
 
@@ -2332,7 +2363,7 @@ msgstr "e guardado com a versão para criar uma versão para {model}. Seu"
 msgid "and measures it, like Valeton Suite does. Takes about 10 seconds."
 msgstr "e o mede, como o Valeton Suite faz. Leva cerca de 10 segundos."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:890
+#: src/renderer/src/screens/rig/Scenes.tsx:938
 msgid "and the Rig plays the saved preset again"
 msgstr "e o Rig volta a tocar o preset salvo"
 
@@ -2441,7 +2472,7 @@ msgstr "Como foi aberto, nunca alterado"
 msgid "As shown on the Rig"
 msgstr "Como aparece no Rig"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:921
+#: src/renderer/src/screens/rig/Scenes.tsx:969
 msgid "As the Rig plays {from} now"
 msgstr "Como o Rig toca {from} agora"
 
@@ -2481,7 +2512,7 @@ msgstr "em {0}"
 msgid "at {0}, bar {1}"
 msgstr "em {0}, compasso {1}"
 
-#: src/renderer/src/state/scenes-model.ts:51
+#: src/renderer/src/state/scenes-model.ts:79
 msgid "At most {SCENE_NAME} characters"
 msgstr "No máximo {SCENE_NAME} caracteres"
 
@@ -2628,7 +2659,7 @@ msgstr "Voltar ao atual"
 msgid "Back to generated"
 msgstr "Voltar ao gerado"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:506
+#: src/renderer/src/screens/rig/Scenes.tsx:545
 msgid "Back to the base"
 msgstr "Voltar à base"
 
@@ -2663,7 +2694,7 @@ msgstr "Fazer backup dos dois"
 msgid "Back up first (not needed, the slots are empty)"
 msgstr "Fazer backup antes (não é necessário, os slots estão vazios)"
 
-#: src/renderer/src/screens/device/DeviceScreen.tsx:23
+#: src/renderer/src/screens/device/DeviceScreen.tsx:24
 msgid "back up now"
 msgstr "fazer backup agora"
 
@@ -2700,11 +2731,11 @@ msgid "Backed up slot {label}"
 msgstr "Backup do slot {label} feito"
 
 #. placeholder {0}: profileOrDefault(get().device).slotCount
-#: src/renderer/src/state/device.ts:755
+#: src/renderer/src/state/device.ts:756
 msgid "Backing up {0} slots"
 msgstr "Fazendo backup de {0} slots"
 
-#: src/renderer/src/state/device.ts:760
+#: src/renderer/src/state/device.ts:761
 msgid "Backing up slot {done} of {total}"
 msgstr "Fazendo backup do slot {done} de {total}"
 
@@ -2831,8 +2862,8 @@ msgstr "Faça pestana nas notas repetidas na casa {0}; abafe as cordas marcadas 
 msgid "bars"
 msgstr "compassos"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:339
-#: src/renderer/src/screens/rig/Scenes.tsx:497
+#: src/renderer/src/screens/rig/Scenes.tsx:349
+#: src/renderer/src/screens/rig/Scenes.tsx:536
 msgid "Base"
 msgstr "Base"
 
@@ -2995,9 +3026,14 @@ msgid "block"
 msgstr "bloco"
 
 #: src/renderer/src/app/overlays/UnsavedSwitchDialog.tsx:85
-#: src/renderer/src/screens/rig/Scenes.tsx:337
+#: src/renderer/src/screens/rig/Scenes.tsx:347
 msgid "Block"
 msgstr "Bloco"
+
+#. placeholder {0}: effectNames(preview.base, asked)
+#: src/renderer/src/screens/rig/Scenes.tsx:990
+msgid "Block in use: {0}"
+msgstr "Bloco em uso: {0}"
 
 #: src/renderer/src/screens/rig/ModelPicker.tsx:351
 msgid "Blocks"
@@ -3212,11 +3248,11 @@ msgstr "Não é possível gravar {0}"
 #: src/renderer/src/screens/library/CollectionDialogs.tsx:125
 #: src/renderer/src/screens/library/RenameConfirmDialog.tsx:78
 #: src/renderer/src/screens/library/SlotPickerDialog.tsx:97
-#: src/renderer/src/screens/rig/Scenes.tsx:214
-#: src/renderer/src/screens/rig/Scenes.tsx:524
-#: src/renderer/src/screens/rig/Scenes.tsx:757
-#: src/renderer/src/screens/rig/Scenes.tsx:800
-#: src/renderer/src/screens/rig/Scenes.tsx:959
+#: src/renderer/src/screens/rig/Scenes.tsx:223
+#: src/renderer/src/screens/rig/Scenes.tsx:563
+#: src/renderer/src/screens/rig/Scenes.tsx:796
+#: src/renderer/src/screens/rig/Scenes.tsx:839
+#: src/renderer/src/screens/rig/Scenes.tsx:1029
 #: src/renderer/src/screens/rig/Variation.tsx:148
 #: src/renderer/src/screens/setlist/SetlistScreen.tsx:191
 #: src/renderer/src/screens/song/AddSongsDialog.tsx:84
@@ -3367,6 +3403,10 @@ msgstr "Trocar o modelo do {code}"
 msgid "Change amp"
 msgstr "Trocar amp"
 
+#: src/renderer/src/screens/rig/Scenes.tsx:1037
+msgid "Change in all and save"
+msgstr "Trocar em todas e salvar"
+
 #: src/renderer/src/screens/rig/Pedalboard.tsx:250
 #: src/renderer/src/screens/rig/RigScreen.tsx:29
 msgid "change model"
@@ -3393,9 +3433,14 @@ msgid "changes"
 msgstr "alterações"
 
 #: src/renderer/src/screens/device/GlobalEqPanel.tsx:112
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:114
 #: src/renderer/src/screens/device/PedalSettings.tsx:65
 msgid "Changes apply immediately"
 msgstr "As mudanças valem na hora"
+
+#: src/renderer/src/screens/rig/Scenes.tsx:991
+msgid "changes in the preset and in every scene, so their sound changes too."
+msgstr "muda no preset e em todas as cenas, então o som delas também muda."
 
 #: src/renderer/src/screens/tones/T3kDialogs.tsx:270
 msgid "Changes only the name the pedal shows, up to {SLOT_NAME_MAX} characters. The sound and the presets that use it stay as they are."
@@ -3822,12 +3867,12 @@ msgid "clearing"
 msgstr "limpar"
 
 #. placeholder {0}: slots.length
-#: src/renderer/src/state/device.ts:774
+#: src/renderer/src/state/device.ts:775
 msgid "Clearing {0} slots"
 msgstr "Limpando {0} slots"
 
 #. placeholder {0}: slotLabel(get().device, slots[0])
-#: src/renderer/src/state/device.ts:774
+#: src/renderer/src/state/device.ts:775
 msgid "Clearing slot {0}"
 msgstr "Limpando o slot {0}"
 
@@ -3839,7 +3884,7 @@ msgstr "Click"
 msgid "Click a model or use the arrow keys to hear it on the pedal."
 msgstr "Clique num modelo ou use as setas para ouvi-lo no pedal."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:498
+#: src/renderer/src/screens/rig/Scenes.tsx:537
 msgid "Click a scene to play and edit it here"
 msgstr "Clique numa cena para tocá-la e editá-la aqui"
 
@@ -4309,7 +4354,7 @@ msgstr "Copiar para…"
 
 #. placeholder {0}: slotLabel(device, from)
 #. placeholder {1}: slotLabel(device, to)
-#: src/renderer/src/state/device.ts:786
+#: src/renderer/src/state/device.ts:787
 msgid "Copying slot {0} to slot {1}"
 msgstr "Copiando o slot {0} para o slot {1}"
 
@@ -4372,6 +4417,10 @@ msgstr "Não foi possível adicionar à coleção"
 msgid "Couldn't back up"
 msgstr "Não foi possível fazer backup"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:42
+msgid "Couldn't change the {label} setting"
+msgstr "Não foi possível mudar a configuração do {label}"
+
 #: src/renderer/src/screens/rig/ExpControl.tsx:34
 msgid "Couldn't change the EXP setting"
 msgstr "Não foi possível mudar a configuração de EXP"
@@ -4423,8 +4472,8 @@ msgid "Couldn't copy the report"
 msgstr "Não foi possível copiar o relatório"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:115
-#: src/renderer/src/screens/rig/Scenes.tsx:631
+#: src/renderer/src/screens/rig/Scenes.tsx:123
+#: src/renderer/src/screens/rig/Scenes.tsx:670
 msgid "Couldn't delete scene {0}"
 msgstr "Não foi possível apagar a cena {0}"
 
@@ -4463,7 +4512,7 @@ msgid "Couldn't export the stems"
 msgstr "Não foi possível exportar os stems"
 
 #: src/renderer/src/app/EditModeSelect.tsx:23
-#: src/renderer/src/screens/rig/Scenes.tsx:64
+#: src/renderer/src/screens/rig/Scenes.tsx:72
 msgid "Couldn't go back to the base"
 msgstr "Não foi possível voltar à base"
 
@@ -4502,7 +4551,7 @@ msgid "Couldn't open {0}"
 msgstr "Não foi possível abrir {0}"
 
 #: src/renderer/src/screens/device/BackupsPanel.tsx:183
-#: src/renderer/src/screens/device/DeviceScreen.tsx:68
+#: src/renderer/src/screens/device/DeviceScreen.tsx:69
 #: src/renderer/src/screens/library/LibraryScreen.tsx:116
 msgid "Couldn't open the backups folder"
 msgstr "Não foi possível abrir a pasta de backups"
@@ -4545,7 +4594,7 @@ msgid "Couldn't open your profile"
 msgstr "Não foi possível abrir seu perfil"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:56
+#: src/renderer/src/screens/rig/Scenes.tsx:64
 msgid "Couldn't play scene {0}"
 msgstr "Não foi possível tocar a cena {0}"
 
@@ -4601,7 +4650,7 @@ msgstr "Não foi possível ler a pasta"
 msgid "Couldn't read the pedal"
 msgstr "Não foi possível ler o pedal"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:150
+#: src/renderer/src/screens/rig/Scenes.tsx:158
 msgid "Couldn't read the scenes"
 msgstr "Não foi possível ler as cenas"
 
@@ -4627,8 +4676,8 @@ msgid "Couldn't remove the old library copy"
 msgstr "Não foi possível remover a cópia da biblioteca antiga"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:303
-#: src/renderer/src/screens/rig/Scenes.tsx:782
+#: src/renderer/src/screens/rig/Scenes.tsx:313
+#: src/renderer/src/screens/rig/Scenes.tsx:821
 msgid "Couldn't rename scene {0}"
 msgstr "Não foi possível renomear a cena {0}"
 
@@ -4662,7 +4711,7 @@ msgid "Couldn't save"
 msgstr "Não foi possível salvar"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:949
+#: src/renderer/src/screens/rig/Scenes.tsx:1019
 msgid "Couldn't save scene {0}"
 msgstr "Não foi possível salvar a cena {0}"
 
@@ -4834,17 +4883,26 @@ msgid "Crunch"
 msgstr "Crunch"
 
 #. placeholder {0}: n + 1
-#: src/renderer/src/screens/rig/Scenes.tsx:458
+#: src/renderer/src/screens/rig/Scenes.tsx:477
 msgid "CTRL {0} has no blocks in this scene (CTRL Settings)."
 msgstr "O CTRL {0} não tem blocos nesta cena (CTRL Settings)."
 
 #. placeholder {0}: n + 1
-#. placeholder {1}: on ? t`on` : t`off`
-#: src/renderer/src/screens/rig/Scenes.tsx:458
-msgid "CTRL {0} on {sw}: {1}. Click to switch its blocks, like the footswitch."
-msgstr "CTRL {0} em {sw}: {1}. Clique para ligar ou desligar seus blocos, como o footswitch."
+#: src/renderer/src/screens/rig/Scenes.tsx:486
+msgid "CTRL {0} momentary"
+msgstr "CTRL {0} momentâneo"
 
-#: src/renderer/src/state/scenes-model.ts:164
+#. placeholder {0}: n + 1
+#. placeholder {1}: on ? t`on` : t`off`
+#: src/renderer/src/screens/rig/Scenes.tsx:477
+msgid "CTRL {0}: {1}. Click to switch its blocks, like the footswitch."
+msgstr "CTRL {0}: {1}. Clique para ligar ou desligar seus blocos, como o footswitch."
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:73
+msgid "CTRL 1-4 above, scenes A to D below"
+msgstr "CTRL 1-4 em cima, cenas A a D embaixo"
+
+#: src/renderer/src/state/scenes-model.ts:215
 msgid "CTRL 5-8 assignments (a scene holds CTRL 1-4)"
 msgstr "Atribuições dos CTRL 5-8 (uma cena guarda os CTRL 1-4)"
 
@@ -5017,8 +5075,8 @@ msgid "Delay"
 msgstr "Delay"
 
 #: src/renderer/src/screens/library/LocalPane.tsx:225
-#: src/renderer/src/screens/rig/Scenes.tsx:216
-#: src/renderer/src/screens/rig/Scenes.tsx:759
+#: src/renderer/src/screens/rig/Scenes.tsx:225
+#: src/renderer/src/screens/rig/Scenes.tsx:798
 #: src/renderer/src/screens/song/SectionEditor.tsx:152
 msgid "Delete"
 msgstr "Apagar"
@@ -5063,19 +5121,19 @@ msgid "Delete saved audio and remove from all playlists?"
 msgstr "Apagar o áudio salvo e remover de todas as playlists?"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:271
-#: src/renderer/src/screens/rig/Scenes.tsx:749
+#: src/renderer/src/screens/rig/Scenes.tsx:281
+#: src/renderer/src/screens/rig/Scenes.tsx:788
 msgid "Delete scene {0}"
 msgstr "Apagar a cena {0}"
 
 #. placeholder {0}: letter(confirm.k)
 #. placeholder {1}: scenes[confirm.k]?.name ?? ""
-#: src/renderer/src/screens/rig/Scenes.tsx:205
+#: src/renderer/src/screens/rig/Scenes.tsx:214
 msgid "Delete scene {0} · {1}?"
 msgstr "Apagar a cena {0} · {1}?"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:702
+#: src/renderer/src/screens/rig/Scenes.tsx:741
 msgid "Delete scene {0}…"
 msgstr "Apagar a cena {0}…"
 
@@ -5114,8 +5172,8 @@ msgid "Delete…"
 msgstr "Apagar…"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:113
-#: src/renderer/src/screens/rig/Scenes.tsx:629
+#: src/renderer/src/screens/rig/Scenes.tsx:121
+#: src/renderer/src/screens/rig/Scenes.tsx:668
 msgid "Deleted scene {0}"
 msgstr "Cena {0} apagada"
 
@@ -5185,6 +5243,10 @@ msgstr "Relatório de diagnóstico"
 #: src/renderer/src/screens/device/CompareList.tsx:14
 msgid "Different preset"
 msgstr "Preset diferente"
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:65
+msgid "Disabled"
+msgstr "Desativado"
 
 #: src/renderer/src/app/overlays/UnsavedSwitchDialog.tsx:122
 #: src/renderer/src/screens/rig/RigHeader.tsx:174
@@ -5521,6 +5583,14 @@ msgstr "Cada um vira"
 msgid "Each CTRL turns its blocks on and off together."
 msgstr "Cada CTRL liga e desliga seus blocos juntos."
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:73
+msgid "Each footswitch keeps its GLOBAL function; A to D play the scenes"
+msgstr "Cada footswitch mantém a função da GLOBAL; A a D tocam as cenas"
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:63
+msgid "Each preset starts at its own tempo"
+msgstr "Cada preset começa no próprio andamento"
+
 #. placeholder {0}: Math.round(a.delay.feedback * 100)
 #. placeholder {1}: (-20 * Math.log10(a.delay.level + 1e-6)).toFixed(1)
 #. placeholder {2}: a.delay.dark ? t`; repeats lose their highs` : ""
@@ -5604,12 +5674,12 @@ msgstr "Editar as palavras transcritas e os tempos"
 msgid "Editing"
 msgstr "Edição"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:726
+#: src/renderer/src/screens/rig/Scenes.tsx:765
 msgid "Editing now"
 msgstr "Editando agora"
 
 #. placeholder {0}: letter(editing)
-#: src/renderer/src/screens/rig/Scenes.tsx:488
+#: src/renderer/src/screens/rig/Scenes.tsx:527
 msgid "Editing scene {0}"
 msgstr "Editando a cena {0}"
 
@@ -5629,6 +5699,10 @@ msgstr "Editor e organizador para os Valeton {MODELS}: ajuste presets ao vivo no
 msgid "Edits here go into the preset again."
 msgstr "As edições aqui voltam a ir para o preset."
 
+#: src/renderer/src/screens/rig/Scenes.tsx:52
+msgid "Effect changed in all scenes"
+msgstr "Efeito trocado em todas as cenas"
+
 #. placeholder {0}: clock(elapsed)
 #: src/renderer/src/screens/song/AnalysisJobProgress.tsx:52
 msgid "Elapsed {0}"
@@ -5641,9 +5715,9 @@ msgstr "vazio"
 #: src/renderer/src/screens/library/Inspector.tsx:266
 #: src/renderer/src/screens/library/SlotList.tsx:235
 #: src/renderer/src/screens/library/SlotPickerDialog.tsx:73
-#: src/renderer/src/screens/rig/Scenes.tsx:259
-#: src/renderer/src/screens/rig/Scenes.tsx:471
-#: src/renderer/src/screens/rig/Scenes.tsx:725
+#: src/renderer/src/screens/rig/Scenes.tsx:269
+#: src/renderer/src/screens/rig/Scenes.tsx:510
+#: src/renderer/src/screens/rig/Scenes.tsx:764
 #: src/renderer/src/screens/tones/SlotPanel.tsx:284
 #: src/renderer/src/screens/tones/SlotPanel.tsx:311
 msgid "Empty"
@@ -5676,7 +5750,7 @@ msgid "Empty user slot"
 msgstr "Slot do usuário vazio"
 
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:175
-#: src/renderer/src/screens/rig/Scenes.tsx:932
+#: src/renderer/src/screens/rig/Scenes.tsx:980
 msgid "Empty, nothing is replaced"
 msgstr "Vazia, nada é substituído"
 
@@ -6124,7 +6198,7 @@ msgstr "Encontre um preset pelo número ou nome"
 msgid "Find a preset or slot number"
 msgstr "Encontre um preset ou número de slot"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:708
+#: src/renderer/src/screens/rig/Scenes.tsx:747
 msgid "Find a scene by letter or name"
 msgstr "Encontre uma cena pela letra ou nome"
 
@@ -6278,7 +6352,7 @@ msgid "footswitches"
 msgstr "os footswitches"
 
 #: src/renderer/src/screens/rig/FootswitchControl.tsx:23
-#: src/renderer/src/screens/rig/Scenes.tsx:431
+#: src/renderer/src/screens/rig/Scenes.tsx:447
 msgid "Footswitches"
 msgstr "Footswitches"
 
@@ -6334,7 +6408,7 @@ msgstr "Trastes"
 
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:163
 #: src/renderer/src/screens/device/RestoreDialog.tsx:174
-#: src/renderer/src/screens/rig/Scenes.tsx:919
+#: src/renderer/src/screens/rig/Scenes.tsx:967
 msgid "From"
 msgstr "Origem"
 
@@ -6545,6 +6619,10 @@ msgstr "A geração das partes foi cancelada. As faixas não mudaram."
 msgid "Ghost notes"
 msgstr "Ghost notes"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:65
+msgid "Global"
+msgstr "Global"
+
 #: src/renderer/src/screens/device/GlobalEqPanel.tsx:57
 #: src/renderer/src/screens/device/GlobalEqPanel.tsx:62
 msgid "Global EQ"
@@ -6582,6 +6660,10 @@ msgstr "Ir para o slot {nn}"
 msgid "Go to Tones"
 msgstr "Ir para Tones"
 
+#: src/renderer/src/screens/rig/Scenes.tsx:997
+msgid "goes to the preset too. Nothing else uses the block, so no other sound changes."
+msgstr "também vai para o preset. Nada mais usa o bloco, então nenhum outro som muda."
+
 #: src/renderer/src/screens/song/PerformanceMidiSetup.tsx:370
 msgid "GP-150 / GP-180 routing setup"
 msgstr "Configuração de roteamento do GP-150 / GP-180"
@@ -6616,9 +6698,14 @@ msgid "GP-5 family presets have no GP-200 fields"
 msgstr "Presets da família GP-5 não têm os campos do GP-200"
 
 #. placeholder {0}: h.version
-#: src/renderer/src/state/driver/gp200-driver.ts:91
+#: src/renderer/src/state/driver/gp200-driver.ts:92
 msgid "GP-Snap {0}"
 msgstr "GP-Snap {0}"
+
+#. placeholder {0}: h.version
+#: src/renderer/src/state/driver/gp200-driver.ts:92
+msgid "GP-Snap LT {0}"
+msgstr "GP-Snap LT {0}"
 
 #: src/renderer/src/screens/song/band-labels.ts:9
 msgid "Groove"
@@ -6626,7 +6713,7 @@ msgstr "Groove"
 
 #. placeholder {0}: h.letter
 #. placeholder {1}: h.version
-#: src/renderer/src/state/driver/gp200-driver.ts:91
+#: src/renderer/src/state/driver/gp200-driver.ts:92
 msgid "GrooveGurus {0}{1}"
 msgstr "GrooveGurus {0}{1}"
 
@@ -6730,9 +6817,17 @@ msgstr "Histórico desde"
 msgid "Hit the one in {name}"
 msgstr "Acentuar o um em {name}"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:80
+msgid "Hold time"
+msgstr "Tempo de segurar"
+
 #: src/renderer/src/screens/capture/EditPanel.tsx:132
 msgid "hosts match drive to this"
 msgstr "hospeda o drive ajustado para isto"
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:81
+msgid "How long a footswitch is held"
+msgstr "Quanto tempo segurar um footswitch"
 
 #: src/renderer/src/components/ui/help-note.tsx:8
 msgid "How this works"
@@ -6984,7 +7079,7 @@ msgid "It is saving a scene, waiting on its screen, or reloading the scenes of t
 msgstr "Ele está salvando uma cena, esperando na própria tela ou recarregando as cenas deste preset. Nada foi alterado."
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:47
+#: src/renderer/src/screens/rig/Scenes.tsx:55
 msgid "It stays on the Rig; on the pedal it plays when you select {0}."
 msgstr "Ela continua no Rig; no pedal, toca quando você seleciona {0}."
 
@@ -7090,7 +7185,7 @@ msgstr "Manter músicas"
 msgid "Keep the {pedal} connected until {0}."
 msgstr "Mantenha o {pedal} conectado até {0}."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:889
+#: src/renderer/src/screens/rig/Scenes.tsx:937
 msgid "Keep the {pedal} connected until it reads the scene back."
 msgstr "Mantenha o {pedal} conectado até ele reler a cena."
 
@@ -7269,7 +7364,7 @@ msgstr "Esquerda até {0}"
 msgid "Length (seconds)"
 msgstr "Duração (segundos)"
 
-#: src/renderer/src/state/scenes-model.ts:52
+#: src/renderer/src/state/scenes-model.ts:80
 msgid "Letters without accents, digits and basic symbols only"
 msgstr "Só letras sem acento, dígitos e símbolos básicos"
 
@@ -7641,6 +7736,10 @@ msgstr "Baixo"
 msgid "Low cut"
 msgstr "Corte de graves"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:101
+msgid "Lowers one main output; the USB audio stays as it is"
+msgstr "Abaixa uma das saídas principais; o áudio do USB não muda"
+
 #: src/renderer/src/screens/song/PerformanceEditor.tsx:79
 msgid "Lyrics"
 msgstr "Letra"
@@ -7743,6 +7842,11 @@ msgstr "Dispositivo principal"
 #: src/renderer/src/screens/song/PerformanceOutputs.tsx:74
 msgid "Main, click and aux outputs"
 msgstr "Saídas principal, de click e auxiliar"
+
+#. placeholder {0}: n + 1
+#: src/renderer/src/screens/rig/Scenes.tsx:495
+msgid "Make CTRL {0} momentary: its blocks switch only while you hold the footswitch."
+msgstr "Deixar o CTRL {0} momentâneo: os blocos dele só mudam enquanto você segura o footswitch."
 
 #: src/renderer/src/screens/song/BandPanel.tsx:182
 msgid "Make drum and bass parts that follow this song, and choose what plays."
@@ -8036,6 +8140,10 @@ msgstr "Mix {0}%"
 msgid "Mixer rows"
 msgstr "Linhas do mixer"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:50
+msgid "Mod settings"
+msgstr "Configurações do mod"
+
 #. placeholder {0}: pedalName(device)
 #: src/renderer/src/state/pedal-notices.ts:158
 msgid "Mod settings changed on the {0}"
@@ -8076,6 +8184,11 @@ msgstr "Modelos"
 msgid "Models in this tone"
 msgstr "Modelos neste tone"
 
+#. placeholder {0}: n + 1
+#: src/renderer/src/screens/rig/Scenes.tsx:495
+msgid "Momentary: CTRL {0} switches its blocks only while you hold the footswitch. Save the scene to keep it."
+msgstr "Momentâneo: o CTRL {0} muda os blocos só enquanto você segura o footswitch. Salve a cena para manter."
+
 #: src/renderer/src/app/overlays/UnsavedSwitchDialog.tsx:113
 #: src/renderer/src/screens/library/BulkWriteDialog.tsx:175
 msgid "more"
@@ -8108,7 +8221,7 @@ msgstr "Mais controles"
 msgid "More save options"
 msgstr "Mais opções de salvar"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:652
+#: src/renderer/src/screens/rig/Scenes.tsx:691
 msgid "More scene options"
 msgstr "Mais opções da cena"
 
@@ -8269,7 +8382,7 @@ msgstr "vem de {0}"
 
 #. placeholder {0}: slotLabel(device, from)
 #. placeholder {1}: slotLabel(device, to)
-#: src/renderer/src/state/device.ts:793
+#: src/renderer/src/state/device.ts:794
 msgid "Moving slot {0} to slot {1}"
 msgstr "Movendo o slot {0} para o slot {1}"
 
@@ -8362,9 +8475,9 @@ msgid "Name for the new playlist"
 msgstr "Nome da nova playlist"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:311
-#: src/renderer/src/screens/rig/Scenes.tsx:795
-#: src/renderer/src/screens/rig/Scenes.tsx:906
+#: src/renderer/src/screens/rig/Scenes.tsx:321
+#: src/renderer/src/screens/rig/Scenes.tsx:834
+#: src/renderer/src/screens/rig/Scenes.tsx:954
 msgid "Name of scene {0}"
 msgstr "Nome da cena {0}"
 
@@ -8556,7 +8669,7 @@ msgstr "Nenhum tempo na grade."
 msgid "No block uses the same model in both presets, so nothing will change."
 msgstr "Nenhum bloco usa o mesmo modelo nos dois presets, então nada vai mudar."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:453
+#: src/renderer/src/screens/rig/Scenes.tsx:472
 msgid "No blocks"
 msgstr "Nenhum bloco"
 
@@ -8672,7 +8785,7 @@ msgid "no notes"
 msgstr "sem notas"
 
 #: src/renderer/src/app/PresetSwitcher.tsx:76
-#: src/renderer/src/state/device.ts:679
+#: src/renderer/src/state/device.ts:680
 msgid "No preset loaded"
 msgstr "Nenhum preset carregado"
 
@@ -8717,7 +8830,7 @@ msgstr "Não há espaço para mais cenas"
 msgid "No saved songs. Open audio, prepare it, then save it."
 msgstr "Nenhuma música salva. Abra um áudio, prepare e salve."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:710
+#: src/renderer/src/screens/rig/Scenes.tsx:749
 msgid "No scene matches"
 msgstr "Nenhuma cena corresponde"
 
@@ -8796,6 +8909,7 @@ msgstr "nenhum"
 
 #: src/renderer/src/screens/library/Inspector.tsx:495
 #: src/renderer/src/screens/song/MidiClickSettings.tsx:77
+#: src/renderer/src/state/scenes-model.ts:142
 msgid "None"
 msgstr "Nenhum"
 
@@ -8876,6 +8990,7 @@ msgstr "Ainda sem classificação"
 msgid "Not read yet"
 msgstr "Ainda não lido"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:138
 #: src/renderer/src/screens/device/PedalSettings.tsx:115
 msgid "Not reported"
 msgstr "Não informado"
@@ -9033,7 +9148,7 @@ msgid "Octave of {name}"
 msgstr "Oitava de {name}"
 
 #. placeholder {0}: list.total
-#: src/renderer/src/screens/rig/Scenes.tsx:188
+#: src/renderer/src/screens/rig/Scenes.tsx:197
 msgid "of {0} presets on the {pedal} have scenes."
 msgstr "de {0} presets do {pedal} têm cenas."
 
@@ -9044,7 +9159,7 @@ msgstr "de cerca de {ASSUMED_SONG_MINUTES} minutos cada. Uma estimativa grosseir
 #: src/renderer/src/components/gear/EqPedal.tsx:160
 #: src/renderer/src/screens/rig/ChainOverview.tsx:219
 #: src/renderer/src/screens/rig/Pedalboard.tsx:387
-#: src/renderer/src/screens/rig/Scenes.tsx:458
+#: src/renderer/src/screens/rig/Scenes.tsx:477
 msgid "off"
 msgstr "desligado"
 
@@ -9075,7 +9190,7 @@ msgstr "Deslocamento (ms) "
 #: src/renderer/src/components/gear/Pedal.tsx:46
 #: src/renderer/src/screens/rig/ChainOverview.tsx:219
 #: src/renderer/src/screens/rig/Pedalboard.tsx:387
-#: src/renderer/src/screens/rig/Scenes.tsx:458
+#: src/renderer/src/screens/rig/Scenes.tsx:477
 msgid "on"
 msgstr "ligado"
 
@@ -9431,6 +9546,10 @@ msgstr "Saída "
 msgid "Output {0}"
 msgstr "Saída {0}"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:100
+msgid "Output balance"
+msgstr "Balanço das saídas"
+
 #: src/renderer/src/screens/capture/nam/recipe.ts:41
 msgid "output calibration"
 msgstr "calibração da saída"
@@ -9470,7 +9589,7 @@ msgstr "Sobrescrever {current} no slot {0}?"
 
 #. placeholder {0}: letter(k)
 #. placeholder {1}: replacing.name
-#: src/renderer/src/screens/rig/Scenes.tsx:879
+#: src/renderer/src/screens/rig/Scenes.tsx:927
 msgid "Overwrite scene {0} · {1}?"
 msgstr "Sobrescrever a cena {0} · {1}?"
 
@@ -9510,7 +9629,7 @@ msgstr "Pânico / parar MIDI"
 
 #: src/renderer/src/app/overlays/UnsavedSwitchDialog.tsx:86
 #: src/renderer/src/screens/rig/ExpControl.tsx:133
-#: src/renderer/src/screens/rig/Scenes.tsx:338
+#: src/renderer/src/screens/rig/Scenes.tsx:348
 msgid "Parameter"
 msgstr "Parâmetro"
 
@@ -9563,6 +9682,10 @@ msgstr "Colar…"
 msgid "Pasted lyrics"
 msgstr "Letra colada"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:65
+msgid "Patch"
+msgstr "Patch"
+
 #: src/renderer/src/screens/rig/PatchPanel.tsx:37
 #: src/renderer/src/screens/rig/PatchPanel.tsx:42
 msgid "Patch settings"
@@ -9609,6 +9732,7 @@ msgstr "Controles da cifra em PDF"
 msgid "pedal"
 msgstr "pedal"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:75
 #: src/renderer/src/screens/library/SlotList.tsx:325
 #: src/renderer/src/screens/song/band-labels.ts:12
 #: src/renderer/src/screens/song/PartToneChain.tsx:30
@@ -9727,7 +9851,7 @@ msgstr "Escolha o tone baixado que este slot tem. Vincular só acrescenta uma an
 msgid "Pick the preset to blend into this one"
 msgstr "Escolha o preset a misturar com este"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:707
+#: src/renderer/src/screens/rig/Scenes.tsx:746
 msgid "Pick the scene to save what the Rig plays now into"
 msgstr "Escolha a cena onde salvar o que o Rig toca agora"
 
@@ -9794,7 +9918,7 @@ msgstr "Toque uma corda"
 msgid "Play along with the stems"
 msgstr "Tocar junto com os stems"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:280
+#: src/renderer/src/screens/rig/Scenes.tsx:290
 msgid "Play and edit"
 msgstr "Tocar e editar"
 
@@ -9856,20 +9980,20 @@ msgstr "Tocar reaproveita a preparação de Pronto. Esta prévia mostra o que Pr
 
 #. placeholder {0}: letter(confirm)
 #. placeholder {0}: letter(confirm.k)
-#: src/renderer/src/screens/rig/Scenes.tsx:216
-#: src/renderer/src/screens/rig/Scenes.tsx:532
+#: src/renderer/src/screens/rig/Scenes.tsx:225
+#: src/renderer/src/screens/rig/Scenes.tsx:571
 msgid "Play scene {0}"
 msgstr "Tocar a cena {0}"
 
 #. placeholder {0}: letter(confirm)
 #. placeholder {0}: letter(confirm.k)
-#: src/renderer/src/screens/rig/Scenes.tsx:204
-#: src/renderer/src/screens/rig/Scenes.tsx:517
+#: src/renderer/src/screens/rig/Scenes.tsx:213
+#: src/renderer/src/screens/rig/Scenes.tsx:556
 msgid "Play scene {0} over your unsaved changes?"
 msgstr "Tocar a cena {0} por cima das suas alterações não salvas?"
 
 #. placeholder {0}: s.name
-#: src/renderer/src/screens/rig/Scenes.tsx:476
+#: src/renderer/src/screens/rig/Scenes.tsx:515
 msgid "Play scene {l} · {0} and edit it"
 msgstr "Tocar a cena {l} · {0} e editá-la"
 
@@ -9928,11 +10052,11 @@ msgstr "Tocando agora"
 msgid "Playing on the {pedal} as unsaved changes to the active preset. To keep it, save it on the Rig; Undo on the Rig steps back block by block."
 msgstr "Tocando no {pedal} como alterações não salvas do preset ativo. Para manter, salve no Rig; o Desfazer do Rig volta bloco a bloco."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:262
+#: src/renderer/src/screens/rig/Scenes.tsx:272
 msgid "Playing on the pedal"
 msgstr "Tocando no pedal"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:262
+#: src/renderer/src/screens/rig/Scenes.tsx:272
 msgid "Playing on the Rig · edits go into this scene"
 msgstr "Tocando no Rig · as edições vão para esta cena"
 
@@ -10001,7 +10125,7 @@ msgstr "Toca cada tempo do metrônomo e da contagem como uma nota de bateria num
 msgid "Plays in {0} % of the song; peaks at {1} dBFS."
 msgstr "Toca em {0} % da música; picos de {1} dBFS."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:492
+#: src/renderer/src/screens/rig/Scenes.tsx:531
 msgid "Plays like the saved preset so far"
 msgstr "Até agora toca como o preset salvo"
 
@@ -10013,7 +10137,7 @@ msgstr "Não toca nada; ouve a entrada que você escolher e mostra a nota."
 msgid "Plays on the {pedal} right away. Save the preset to keep it."
 msgstr "Toca no {pedal} na hora. Salve o preset para manter."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:262
+#: src/renderer/src/screens/rig/Scenes.tsx:272
 msgid "Plays the base"
 msgstr "Toca a base"
 
@@ -10163,7 +10287,7 @@ msgstr "preset"
 #: src/renderer/src/app/overlays/UnsavedSwitchDialog.tsx:102
 #: src/renderer/src/app/PresetSwitcher.tsx:57
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:156
-#: src/renderer/src/screens/rig/Scenes.tsx:353
+#: src/renderer/src/screens/rig/Scenes.tsx:363
 msgid "Preset"
 msgstr "Preset"
 
@@ -10506,7 +10630,7 @@ msgstr "Somente leitura até conectar"
 msgid "Reading {0}…"
 msgstr "Lendo {0}…"
 
-#: src/renderer/src/state/device.ts:740
+#: src/renderer/src/state/device.ts:741
 msgid "Reading another slot"
 msgstr "Lendo outro slot"
 
@@ -10543,7 +10667,7 @@ msgstr "Lendo a lista de efeitos…"
 #: src/renderer/src/screens/device/RestoreDialog.tsx:152
 #: src/renderer/src/screens/library/ComparePedalDialog.tsx:86
 #: src/renderer/src/screens/rig/RigScreen.tsx:170
-#: src/renderer/src/state/device.ts:568
+#: src/renderer/src/state/device.ts:569
 msgid "Reading the pedal"
 msgstr "Lendo o pedal"
 
@@ -10555,7 +10679,7 @@ msgstr "Lendo os slots de SnapTone do pedal…"
 msgid "Reading the pedal's User IR slots…"
 msgstr "Lendo os slots de User IR do pedal…"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:145
+#: src/renderer/src/screens/rig/Scenes.tsx:153
 msgid "Reading the scenes from the {pedal}"
 msgstr "Lendo as cenas do {pedal}"
 
@@ -10621,7 +10745,7 @@ msgstr "Gravar {RECORD_S} s"
 msgid "Record again"
 msgstr "Gravar de novo"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:190
+#: src/renderer/src/screens/rig/Scenes.tsx:199
 msgid "record belongs"
 msgstr "registro pertence"
 
@@ -10648,7 +10772,7 @@ msgstr "Progresso da gravação"
 msgid "records"
 msgstr "registros"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:190
+#: src/renderer/src/screens/rig/Scenes.tsx:199
 msgid "records belong"
 msgstr "registros pertencem"
 
@@ -10836,7 +10960,7 @@ msgstr "renomear"
 #: src/renderer/src/screens/library/Inspector.tsx:220
 #: src/renderer/src/screens/library/LocalPane.tsx:202
 #: src/renderer/src/screens/library/SlotList.tsx:541
-#: src/renderer/src/screens/rig/Scenes.tsx:804
+#: src/renderer/src/screens/rig/Scenes.tsx:843
 #: src/renderer/src/screens/tones/T3kDialogs.tsx:290
 msgid "Rename"
 msgstr "Renomear"
@@ -10871,13 +10995,13 @@ msgid "Rename on pedal…"
 msgstr "Renomear no pedal…"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:266
-#: src/renderer/src/screens/rig/Scenes.tsx:738
+#: src/renderer/src/screens/rig/Scenes.tsx:276
+#: src/renderer/src/screens/rig/Scenes.tsx:777
 msgid "Rename scene {0}"
 msgstr "Renomear a cena {0}"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:690
+#: src/renderer/src/screens/rig/Scenes.tsx:729
 msgid "Rename scene {0}…"
 msgstr "Renomear a cena {0}…"
 
@@ -10909,7 +11033,7 @@ msgid "Renamed {0} on your {1}"
 msgstr "{0} renomeado no seu {1}"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:779
+#: src/renderer/src/screens/rig/Scenes.tsx:818
 msgid "Renamed scene {0}"
 msgstr "Cena {0} renomeada"
 
@@ -10917,20 +11041,20 @@ msgstr "Cena {0} renomeada"
 msgid "Renaming"
 msgstr "Renomeando"
 
-#: src/renderer/src/state/device.ts:842
+#: src/renderer/src/state/device.ts:843
 msgid "Renaming SnapTone {slot}"
 msgstr "Renomeando o SnapTone {slot}"
 
-#: src/renderer/src/state/driver/gp200-driver.ts:446
+#: src/renderer/src/state/driver/gp200-driver.ts:449
 msgid "Renaming SnapTones and User IRs is only available on the GP-200."
 msgstr "Renomear SnapTones e User IRs só está disponível no GP-200."
 
-#: src/renderer/src/state/device.ts:692
+#: src/renderer/src/state/device.ts:693
 msgid "Renaming the active preset saves it on the pedal; save or discard the unsaved changes first"
 msgstr "Renomear o preset ativo o salva no pedal; salve ou descarte antes as alterações não salvas"
 
 #. placeholder {0}: slot + 1
-#: src/renderer/src/state/device.ts:842
+#: src/renderer/src/state/device.ts:843
 msgid "Renaming User IR {0}"
 msgstr "Renomeando o User IR {0}"
 
@@ -11209,13 +11333,13 @@ msgid "Restored version {restoredFrom}"
 msgstr "Versão {restoredFrom} restaurada"
 
 #: src/renderer/src/screens/device/RestoreDialog.tsx:152
-#: src/renderer/src/state/device.ts:854
+#: src/renderer/src/state/device.ts:855
 msgid "Restoring"
 msgstr "Restaurando"
 
 #. placeholder {0}: slotLabel(get().device, entries[i].slot)
 #. placeholder {1}: i + 1
-#: src/renderer/src/state/device.ts:853
+#: src/renderer/src/state/device.ts:854
 msgid "Restoring slot {0} ({1} of {total})"
 msgstr "Restaurando o slot {0} ({1} de {total})"
 
@@ -11226,7 +11350,7 @@ msgstr "Restaurando o slot {0} ({1} de {total})"
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:221
 #: src/renderer/src/screens/device/ConnectionHeader.tsx:125
 #: src/renderer/src/screens/library/BulkWriteDialog.tsx:219
-#: src/renderer/src/screens/rig/Scenes.tsx:967
+#: src/renderer/src/screens/rig/Scenes.tsx:1037
 #: src/renderer/src/screens/tones/SendSteps.tsx:124
 #: src/renderer/src/screens/tones/SnapToneSteps.tsx:110
 #: src/renderer/src/screens/tones/TonesScreen.tsx:437
@@ -11499,14 +11623,14 @@ msgid "Save rules"
 msgstr "Salvar regras"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:642
-#: src/renderer/src/screens/rig/Scenes.tsx:671
-#: src/renderer/src/screens/rig/Scenes.tsx:967
+#: src/renderer/src/screens/rig/Scenes.tsx:681
+#: src/renderer/src/screens/rig/Scenes.tsx:710
+#: src/renderer/src/screens/rig/Scenes.tsx:1037
 msgid "Save scene {0}"
 msgstr "Salvar a cena {0}"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:880
+#: src/renderer/src/screens/rig/Scenes.tsx:928
 msgid "Save scene {0}?"
 msgstr "Salvar a cena {0}?"
 
@@ -11534,11 +11658,11 @@ msgstr "Salvar o IR ajustado"
 msgid "Save the playlist first to play it."
 msgstr "Salve a playlist antes para tocá-la."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:284
+#: src/renderer/src/screens/rig/Scenes.tsx:294
 msgid "Save the Rig's sound here"
 msgstr "Salvar o som do Rig aqui"
 
-#: src/renderer/src/state/scenes.ts:261
+#: src/renderer/src/state/scenes.ts:308
 msgid "Save the scene before naming it"
 msgstr "Salve a cena antes de dar nome a ela"
 
@@ -11554,11 +11678,11 @@ msgstr "Salve a música para importar um mapa de música."
 msgid "Save the song to the library to load it from MIDI."
 msgstr "Salve a música na biblioteca para carregá-la via MIDI."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:707
+#: src/renderer/src/screens/rig/Scenes.tsx:746
 msgid "Save to another scene"
 msgstr "Salvar em outra cena"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:681
+#: src/renderer/src/screens/rig/Scenes.tsx:720
 msgid "Save to another scene…"
 msgstr "Salvar em outra cena…"
 
@@ -11630,7 +11754,7 @@ msgstr "Salvo como versão {base}"
 msgid "Saved before a write"
 msgstr "Salvo antes de uma gravação"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:163
+#: src/renderer/src/screens/rig/Scenes.tsx:171
 msgid "Saved by a newer mod"
 msgstr "Salvo por um mod mais novo"
 
@@ -11644,13 +11768,13 @@ msgstr "Saída salva"
 
 #. placeholder {0}: letter(k)
 #. placeholder {1}: scene.name
-#: src/renderer/src/screens/rig/Scenes.tsx:49
+#: src/renderer/src/screens/rig/Scenes.tsx:57
 msgid "Saved scene {0} · {1}"
 msgstr "Cena {0} salva · {1}"
 
 #. placeholder {0}: letter(k)
 #. placeholder {1}: scene.name
-#: src/renderer/src/screens/rig/Scenes.tsx:48
+#: src/renderer/src/screens/rig/Scenes.tsx:56
 msgid "Saved scene {0} · {1} without some changes"
 msgstr "Cena {0} salva · {1} sem algumas alterações"
 
@@ -11698,13 +11822,13 @@ msgstr "Salva a cópia do backup de {backupDate} em Presets substituídos (ler o
 msgid "Saves them to Replaced presets on this computer"
 msgstr "Salva-os em Presets substituídos neste computador"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:955
+#: src/renderer/src/screens/rig/Scenes.tsx:1025
 msgid "Saving"
 msgstr "Salvando"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:642
-#: src/renderer/src/screens/rig/Scenes.tsx:877
+#: src/renderer/src/screens/rig/Scenes.tsx:681
+#: src/renderer/src/screens/rig/Scenes.tsx:925
 msgid "Saving scene {0}"
 msgstr "Salvando a cena {0}"
 
@@ -11732,13 +11856,13 @@ msgstr "Salvando… {0}"
 msgid "Scale"
 msgstr "Escala"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:340
+#: src/renderer/src/screens/rig/Scenes.tsx:350
 msgid "Scene"
 msgstr "Cena"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:247
-#: src/renderer/src/screens/rig/Scenes.tsx:902
+#: src/renderer/src/screens/rig/Scenes.tsx:257
+#: src/renderer/src/screens/rig/Scenes.tsx:950
 msgid "Scene {0}"
 msgstr "Cena {0}"
 
@@ -11746,7 +11870,7 @@ msgstr "Cena {0}"
 #. placeholder {1}: base?.name ?? preset.name
 #. placeholder {2}: editing === null ? t`and the Rig plays the saved preset again` : t`then the Rig plays scene ${letter(k)} again`
 #. placeholder {3}: replacing ? t` The pedal has no undo.` : ""
-#: src/renderer/src/screens/rig/Scenes.tsx:890
+#: src/renderer/src/screens/rig/Scenes.tsx:938
 msgid "Scene {0} becomes what the Rig plays now, as differences from {1} as saved. The {pedal} goes back to the base after the write, {2}.{3}"
 msgstr "A cena {0} vira o que o Rig toca agora, como diferenças de {1} como está salvo. O {pedal} volta à base depois da gravação, {2}.{3}"
 
@@ -11756,17 +11880,17 @@ msgid "Scene {0} deleted on the {pedal}"
 msgstr "Cena {0} apagada no {pedal}"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:46
+#: src/renderer/src/screens/rig/Scenes.tsx:54
 msgid "Scene {0} is empty"
 msgstr "A cena {0} está vazia"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:924
+#: src/renderer/src/screens/rig/Scenes.tsx:972
 msgid "Scene {0} now"
 msgstr "Cena {0} agora"
 
 #. placeholder {0}: letter(selected)
-#: src/renderer/src/screens/rig/Scenes.tsx:497
+#: src/renderer/src/screens/rig/Scenes.tsx:536
 msgid "Scene {0} on the {pedal}"
 msgstr "Cena {0} no {pedal}"
 
@@ -11775,22 +11899,26 @@ msgstr "Cena {0} no {pedal}"
 msgid "Scene {0} saved on the {pedal}"
 msgstr "Cena {0} salva no {pedal}"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:476
+#: src/renderer/src/screens/rig/Scenes.tsx:515
 msgid "Scene {l} is empty: start it from the base"
 msgstr "A cena {l} está vazia: comece pela base"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:476
+#: src/renderer/src/screens/rig/Scenes.tsx:515
 msgid "Scene {l} plays. Click again for the base."
 msgstr "A cena {l} toca. Clique de novo para a base."
 
 #. placeholder {0}: playing && editing !== k ? t` · on the pedal` : ""
-#: src/renderer/src/screens/rig/Scenes.tsx:470
+#: src/renderer/src/screens/rig/Scenes.tsx:509
 msgid "Scene {l}{0}"
 msgstr "Cena {l}{0}"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:860
+#: src/renderer/src/screens/rig/Scenes.tsx:902
 msgid "scene {sourceLetter}"
 msgstr "a cena {sourceLetter}"
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:72
+msgid "Scene footswitches"
+msgstr "Footswitches das cenas"
 
 #: src/renderer/src/state/pedal-notices.ts:145
 msgid "Scene mode off, on the {pedal}"
@@ -11801,18 +11929,18 @@ msgid "Scene mode on, on the {pedal}"
 msgstr "Modo cena ligado no {pedal}"
 
 #: src/renderer/src/app/EditModeSelect.tsx:39
-#: src/renderer/src/screens/rig/Scenes.tsx:126
-#: src/renderer/src/screens/rig/Scenes.tsx:132
+#: src/renderer/src/screens/rig/Scenes.tsx:134
+#: src/renderer/src/screens/rig/Scenes.tsx:140
 msgid "Scenes"
 msgstr "Cenas"
 
 #. placeholder {0}: preset.name
-#: src/renderer/src/screens/rig/Scenes.tsx:136
-#: src/renderer/src/screens/rig/Scenes.tsx:711
+#: src/renderer/src/screens/rig/Scenes.tsx:144
+#: src/renderer/src/screens/rig/Scenes.tsx:750
 msgid "Scenes of {0}"
 msgstr "Cenas de {0}"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:126
+#: src/renderer/src/screens/rig/Scenes.tsx:134
 msgid "Scenes: {saved} of 4 saved"
 msgstr "Cenas: {saved} de 4 salvas"
 
@@ -12124,7 +12252,7 @@ msgstr "Setlists"
 msgid "Setlists imported"
 msgstr "Setlists importadas"
 
-#: src/renderer/src/screens/device/DeviceScreen.tsx:24
+#: src/renderer/src/screens/device/DeviceScreen.tsx:25
 msgid "settings"
 msgstr "configurações"
 
@@ -12259,7 +12387,7 @@ msgid "Shown as the preset stores them: what the numbers mean on the {pedal} isn
 msgstr "Mostrado como o preset os guarda: o que os números significam no {pedal} ainda não foi confirmado."
 
 #. placeholder {0}: name.length
-#: src/renderer/src/screens/rig/Scenes.tsx:916
+#: src/renderer/src/screens/rig/Scenes.tsx:964
 msgid "Shown on the scene footswitch · {0} of 16"
 msgstr "Aparece no footswitch da cena · {0} de 16"
 
@@ -12466,7 +12594,7 @@ msgid "Slot {nn} didn't match after writing"
 msgstr "O slot {nn} não conferiu depois da gravação"
 
 #. placeholder {0}: (e as Error)?.message ?? e
-#: src/renderer/src/state/device.ts:867
+#: src/renderer/src/state/device.ts:868
 msgid "Slot {slot} failed: {0}"
 msgstr "O slot {slot} falhou: {0}"
 
@@ -12955,7 +13083,7 @@ msgstr "Atraso de início (segundos)"
 msgid "Start delay (seconds) "
 msgstr "Atraso de início (segundos) "
 
-#: src/renderer/src/screens/rig/Scenes.tsx:280
+#: src/renderer/src/screens/rig/Scenes.tsx:290
 msgid "Start from the base"
 msgstr "Começar pela base"
 
@@ -13221,11 +13349,16 @@ msgstr "Tap"
 msgid "Tap in time: the tempo follows the last few taps"
 msgstr "Bata no tempo: o tempo segue as últimas batidas"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:447
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:63
+msgid "TAP is CTRL 4 in scene mode"
+msgstr "O TAP é o CTRL 4 no modo cena"
+
+#: src/renderer/src/screens/rig/Scenes.tsx:466
 msgid "TAP taps the tempo. It becomes CTRL 4 when the mod's Tap Tempo is set to Disabled (GLOBAL › Footswitch on the {pedal})."
 msgstr "O TAP marca o tempo. Ele vira o CTRL 4 quando o Tap Tempo do mod está em Disabled (GLOBAL › Footswitch no {pedal})."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:443
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:62
+#: src/renderer/src/screens/rig/Scenes.tsx:462
 #: src/renderer/src/screens/rig/TempoControl.tsx:103
 #: src/renderer/src/screens/song/PerformanceTransport.tsx:251
 msgid "Tap tempo"
@@ -13313,7 +13446,7 @@ msgstr "Esse PIN está errado. Confira o PIN na tela de quem está tocando."
 msgid "That runs past slot {0}. Choose an earlier slot."
 msgstr "Isso passa do slot {0}. Escolha um slot anterior."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:519
+#: src/renderer/src/screens/rig/Scenes.tsx:558
 msgid "The"
 msgstr "O"
 
@@ -13323,7 +13456,7 @@ msgid "The {0} block then shows this tone's image for that slot."
 msgstr "O bloco {0} passa a mostrar a imagem deste tone para esse slot."
 
 #. placeholder {0}: pedalName(get().device)
-#: src/renderer/src/state/device.ts:114
+#: src/renderer/src/state/device.ts:115
 msgid "The {0} can't do this from Tone Studio."
 msgstr "O {0} não consegue fazer isto pelo Tone Studio."
 
@@ -13371,7 +13504,7 @@ msgid "The {0} is changing {1}"
 msgstr "O {0} está mudando {1}"
 
 #. placeholder {0}: pedalName(get().device)
-#: src/renderer/src/state/device.ts:97
+#: src/renderer/src/state/device.ts:98
 msgid "The {0} is not connected"
 msgstr "O {0} não está conectado"
 
@@ -13397,7 +13530,7 @@ msgstr "O {0} parou de responder e descartou a gravação. O slot {nn} não foi 
 
 #. placeholder {0}: unsaved === 1 ? t`unsaved change` : t`${unsaved} unsaved changes`
 #. placeholder {1}: preset.name
-#: src/renderer/src/screens/rig/Scenes.tsx:209
+#: src/renderer/src/screens/rig/Scenes.tsx:218
 msgid "The {0} to {1} stop playing, and whatever you keep different from the saved preset goes into the scene when you save it."
 msgstr "{0} de {1} deixam de tocar, e o que você mantiver diferente do preset salvo entra na cena quando você a salvar."
 
@@ -13450,8 +13583,8 @@ msgstr "O {pedal} não respondeu."
 msgid "The {pedal} doesn't run a mod that can do this."
 msgstr "O {pedal} não roda um mod que consiga fazer isto."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:210
-#: src/renderer/src/screens/rig/Scenes.tsx:753
+#: src/renderer/src/screens/rig/Scenes.tsx:219
+#: src/renderer/src/screens/rig/Scenes.tsx:792
 msgid "The {pedal} forgets this scene. The preset and the other scenes stay as they are."
 msgstr "O {pedal} esquece esta cena. O preset e as outras cenas continuam como estão."
 
@@ -13497,7 +13630,7 @@ msgstr "a porta do {pedal}"
 msgid "The {pedal} port is open but silent. Close {0}, then reconnect."
 msgstr "A porta do {pedal} está aberta, mas em silêncio. Feche o {0} e reconecte."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:739
+#: src/renderer/src/screens/rig/Scenes.tsx:778
 msgid "The {pedal} shows it on the scene footswitch, up to 16 characters."
 msgstr "O {pedal} o mostra no footswitch da cena, até 16 caracteres."
 
@@ -13600,7 +13733,7 @@ msgstr "As partes da banda ainda estão se atualizando. Espere a atualização t
 msgid "The band sync is full. Try again when a bandmate leaves."
 msgstr "A sincronização da banda está cheia. Tente de novo quando alguém da banda sair."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:860
+#: src/renderer/src/screens/rig/Scenes.tsx:902
 msgid "the base"
 msgstr "a base"
 
@@ -13710,7 +13843,7 @@ msgstr "O GP-150 não tem o módulo {block}"
 msgid "The GP-200 effect list has no {code} model, and the init patch holds a model in every block. Import the list again on the Device screen."
 msgstr "A lista de efeitos do GP-200 não tem modelo de {code}, e o patch inicial tem um modelo em cada bloco. Importe a lista de novo na tela Device."
 
-#: src/renderer/src/state/driver/gp200-driver.ts:360
+#: src/renderer/src/state/driver/gp200-driver.ts:363
 msgid "The GP-200 has no block {block}"
 msgstr "O GP-200 não tem o bloco {block}"
 
@@ -13751,6 +13884,10 @@ msgstr "O idioma das telas do Tone Studio. Os nomes dos efeitos e os rótulos do
 #: src/renderer/src/screens/tones/SlotPanel.tsx:121
 msgid "the last read"
 msgstr "a última leitura"
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:93
+msgid "The look of the tuner screen"
+msgstr "O visual da tela do afinador"
 
 #: src/renderer/src/screens/song/BandPanel.tsx:804
 msgid "The metronome now runs at this tempo."
@@ -13830,9 +13967,13 @@ msgstr "O pedal não informou o que este slot tem; gravar nele substitui o que e
 msgid "The pedal doesn't answer"
 msgstr "O pedal não responde"
 
-#: src/renderer/src/state/scenes.ts:113
+#: src/renderer/src/state/scenes.ts:132
 msgid "The pedal doesn't run the GrooveGurus mod"
 msgstr "O pedal não roda o mod GrooveGurus"
+
+#: src/renderer/src/state/scenes.ts:280
+msgid "The pedal has no room for the scenes of one more preset. Delete the scenes of a preset you don't use."
+msgstr "O pedal não tem espaço para as cenas de mais um preset. Apague as cenas de um preset que você não usa."
 
 #: src/renderer/src/app/updates.ts:39
 msgid "The pedal is busy. Restart when it finishes its current job."
@@ -13842,7 +13983,8 @@ msgstr "O pedal está ocupado. Reinicie quando ele terminar o trabalho atual."
 msgid "The pedal is in firmware update mode. The app sends nothing until it restarts normally."
 msgstr "O pedal está em modo de atualização de firmware. O app não envia nada até ele reiniciar normalmente."
 
-#: src/renderer/src/state/scenes.ts:112
+#: src/renderer/src/state/scenes.ts:131
+#: src/renderer/src/state/scenes.ts:338
 msgid "The pedal is not connected"
 msgstr "O pedal não está conectado"
 
@@ -13862,11 +14004,15 @@ msgstr "O pedal passa por todos os presets durante o backup. Abaixe o volume do 
 msgid "The pedal stopped answering (timeout)"
 msgstr "O pedal parou de responder (timeout)"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:116
+msgid "The pedal stores each change, and Tone Studio reads it back."
+msgstr "O pedal guarda cada mudança, e o Tone Studio lê de volta para conferir."
+
 #: src/renderer/src/screens/device/guidance.ts:177
 msgid "The pedal went away (unplugged or switched off)"
 msgstr "O pedal sumiu (desconectado ou desligado)"
 
-#: src/renderer/src/state/scenes.ts:113
+#: src/renderer/src/state/scenes.ts:132
 msgid "The pedal's mod can't write scenes"
 msgstr "O mod do pedal não consegue gravar cenas"
 
@@ -13882,8 +14028,12 @@ msgstr "a playlist"
 msgid "The preset and the other scenes stay as they are."
 msgstr "O preset e as outras cenas continuam como estão."
 
-#: src/renderer/src/state/scenes.ts:216
-#: src/renderer/src/state/scenes.ts:238
+#: src/renderer/src/screens/rig/Scenes.tsx:1004
+msgid "The preset is backed up to Replaced presets first."
+msgstr "Antes, o preset é copiado para Presets substituídos."
+
+#: src/renderer/src/state/scenes.ts:240
+#: src/renderer/src/state/scenes.ts:262
 msgid "The preset is still being read"
 msgstr "O preset ainda está sendo lido"
 
@@ -13946,11 +14096,11 @@ msgstr "O Rig tem {changes}. Salve ou descarte antes. Ler o pedal as descartaria
 msgid "The Rig has {unsaved} unsaved"
 msgstr "O Rig tem {unsaved} não salvas"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:46
+#: src/renderer/src/screens/rig/Scenes.tsx:54
 msgid "The Rig played the saved preset as it is, so the pedal keeps no scene there."
 msgstr "O Rig tocou o preset salvo como está, então o pedal não guarda nenhuma cena ali."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:940
+#: src/renderer/src/screens/rig/Scenes.tsx:1010
 msgid "The Rig plays the saved preset as it is, so there is nothing to keep"
 msgstr "O Rig toca o preset salvo como está, então não há nada a guardar"
 
@@ -13966,11 +14116,15 @@ msgstr "O armazenamento de amostras falhou."
 msgid "the saved version"
 msgstr "a versão salva"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:629
+#: src/renderer/src/screens/rig/Scenes.tsx:668
 msgid "The scene stays selected and plays the base until you save it again."
 msgstr "A cena continua selecionada e toca a base até você salvá-la de novo."
 
-#: src/renderer/src/state/scenes.ts:125
+#: src/renderer/src/state/scenes.ts:189
+msgid "The scene wasn't saved ({why}), and the preset couldn't be put back, so it may already have the new effect. Its earlier version is in Replaced presets."
+msgstr "A cena não foi salva ({why}), e não deu para voltar o preset, então ele pode já estar com o efeito novo. A versão anterior está em Presets substituídos."
+
+#: src/renderer/src/state/scenes.ts:144
 msgid "The scenes of this preset are still being read"
 msgstr "As cenas deste preset ainda estão sendo lidas"
 
@@ -14036,6 +14190,10 @@ msgstr "A separação não terminou"
 msgid "The system sees the pedal but has no MIDI port for it. Unplug it, wait a few seconds and plug it back in."
 msgstr "O sistema vê o pedal, mas não tem porta MIDI para ele. Desligue do USB, espere alguns segundos e ligue de novo."
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:63
+msgid "The tapped tempo stays when you change presets"
+msgstr "O andamento batido continua quando você troca de preset"
+
 #: src/renderer/src/screens/song/BandPanel.tsx:802
 msgid "The tempo is outside the metronome's range of 30 to 300 BPM."
 msgstr "O tempo está fora da faixa do metrônomo, de 30 a 300 BPM."
@@ -14055,7 +14213,7 @@ msgid "Then save this scene again"
 msgstr "Depois salve esta cena de novo"
 
 #. placeholder {0}: letter(k)
-#: src/renderer/src/screens/rig/Scenes.tsx:890
+#: src/renderer/src/screens/rig/Scenes.tsx:938
 msgid "then the Rig plays scene {0} again"
 msgstr "e o Rig volta a tocar a cena {0}"
 
@@ -14080,12 +14238,12 @@ msgstr "Estas regras não podem ser salvas."
 msgid "These scenes belong to another preset on the {pedal} (a preset moved since they were read). Nothing was changed."
 msgstr "Estas cenas pertencem a outro preset do {pedal} (um preset mudou de lugar desde que foram lidas). Nada foi alterado."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:647
+#: src/renderer/src/screens/rig/Scenes.tsx:686
 msgid "These scenes were saved by a newer mod"
 msgstr "Estas cenas foram salvas por um mod mais novo"
 
 #. placeholder {0}: current.error ?? t`unknown format`
-#: src/renderer/src/state/scenes.ts:126
+#: src/renderer/src/state/scenes.ts:145
 msgid "These scenes were saved by a newer mod ({0}); Tone Studio can only show that they exist"
 msgstr "Estas cenas foram salvas por um mod mais novo ({0}); o Tone Studio só consegue mostrar que elas existem"
 
@@ -14178,7 +14336,7 @@ msgstr "Este capture não está mais guardado neste navegador."
 msgid "This capture isn't stored in this browser anymore. Open the .nam file again."
 msgstr "Este capture não está mais guardado neste navegador. Abra o arquivo .nam de novo."
 
-#: src/renderer/src/state/device.ts:391
+#: src/renderer/src/state/device.ts:392
 msgid "This changes the active preset on the pedal; save or discard the unsaved changes first"
 msgstr "Isto muda o preset ativo no pedal; salve ou descarte antes as alterações não salvas"
 
@@ -14260,7 +14418,7 @@ msgstr "Este não é um arquivo de setlist do Tone Studio."
 msgid "This model's output level can't be changed losslessly (its layout doesn't keep the output scale as the last weight)."
 msgstr "O nível de saída deste modelo não pode ser mudado sem perda (o formato dele não guarda a escala de saída como último peso)."
 
-#: src/renderer/src/state/device.ts:114
+#: src/renderer/src/state/device.ts:115
 msgid "This needs Experimental pedal commands, which you can turn on in Settings."
 msgstr "Isto precisa dos Comandos experimentais do pedal, que você ativa nas configurações."
 
@@ -14277,7 +14435,7 @@ msgstr "Não foi possível mostrar este PDF{0} A cifra em texto continua dispon�
 msgid "This PDF is larger than 50 MB, so it was not attached. Choose a smaller file."
 msgstr "Este PDF tem mais de 50 MB, então não foi anexado. Escolha um arquivo menor."
 
-#: src/renderer/src/state/device.ts:841
+#: src/renderer/src/state/device.ts:842
 msgid "This pedal can't rename SnapTones or User IRs from Tone Studio."
 msgstr "Este pedal não consegue renomear SnapTones nem User IRs pelo Tone Studio."
 
@@ -14293,7 +14451,7 @@ msgstr "Esta playlist foi alterada em outro lugar. Salve para manter sua versão
 msgid "This preset"
 msgstr "Este preset"
 
-#: src/renderer/src/state/device.ts:660
+#: src/renderer/src/state/device.ts:661
 msgid "This preset has"
 msgstr "Este preset tem"
 
@@ -14308,6 +14466,10 @@ msgstr "Este preset é para um {0}; o Tone Studio não consegue convertê-lo par
 msgid "This preset is now in slot {0}."
 msgstr "Este preset agora está no slot {0}."
 
+#: src/renderer/src/state/scenes.ts:273
+msgid "This save changes an effect in the preset and every scene. Check the changes and save again."
+msgstr "Salvar agora muda um efeito no preset e em todas as cenas. Confira as mudanças e salve de novo."
+
 #: src/renderer/src/screens/library/Inspector.tsx:123
 msgid "This slot holds the factory empty preset. Drag a preset here, or use Copy to… on another slot."
 msgstr "Este slot tem o preset vazio de fábrica. Arraste um preset para cá, ou use Copiar para… em outro slot."
@@ -14317,7 +14479,7 @@ msgstr "Este slot tem o preset vazio de fábrica. Arraste um preset para cá, ou
 msgid "This slot now holds “{0}”."
 msgstr "Este slot agora tem “{0}”."
 
-#: src/renderer/src/state/driver/gp200-driver.ts:435
+#: src/renderer/src/state/driver/gp200-driver.ts:438
 msgid "This SnapTone was made for the GP-5 or GP-50. Convert the capture again for the GP-200."
 msgstr "Este SnapTone foi feito para o GP-5 ou o GP-50. Converta o capture de novo para o GP-200."
 
@@ -14391,11 +14553,15 @@ msgstr "Este usuário não consegue abrir {0}"
 msgid "This version of the app ships Chromium 152, which can't exchange SysEx with the pedal. Update Tone Studio."
 msgstr "Esta versão do app vem com o Chromium 152, que não consegue trocar SysEx com o pedal. Atualize o Tone Studio."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:647
+#: src/renderer/src/screens/rig/Scenes.tsx:686
 msgid "This version of the mod can't write scenes"
 msgstr "Esta versão do mod não consegue gravar cenas"
 
-#: src/renderer/src/screens/rig/Scenes.tsx:185
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:114
+msgid "This version of the mod lets Tone Studio read its settings only"
+msgstr "Esta versão do mod só deixa o Tone Studio ler as configurações"
+
+#: src/renderer/src/screens/rig/Scenes.tsx:194
 msgid "This version of the mod lets Tone Studio read scenes only."
 msgstr "Esta versão do mod só deixa o Tone Studio ler as cenas."
 
@@ -14457,13 +14623,19 @@ msgid "to"
 msgstr "para"
 
 #. placeholder {0}: preset.name
-#: src/renderer/src/screens/rig/Scenes.tsx:519
+#: src/renderer/src/screens/rig/Scenes.tsx:558
 msgid "to {0} stop playing, and whatever you keep different from the saved preset goes into the scene when you save it."
 msgstr "de {0} deixam de tocar, e o que você mantiver diferente do preset salvo entra na cena quando você a salvar."
 
 #: src/renderer/src/screens/song/QueuePanel.tsx:111
 msgid "To bottom"
 msgstr "Para o fim"
+
+#. placeholder {0}: preview.suggestion.effect
+#. placeholder {1}: preset.blocks[preview.suggestion.block].code
+#: src/renderer/src/screens/rig/Scenes.tsx:1001
+msgid "To change only this scene, cancel and add {0} to {1}, which is free."
+msgstr "Para mudar só esta cena, cancele e adicione {0} no {1}, que está livre."
 
 #: src/renderer/src/screens/rig/BlockMenu.tsx:114
 msgid "to defaults"
@@ -14586,7 +14758,7 @@ msgstr "O Tone Studio lê os presets de {0}, grava nos slots novos e relê cada 
 msgid "Tone Studio sends nothing to this pedal. Until it is supported, use Valeton's own editor with it. You can still try everything with a simulated {SUPPORTED_EITHER}."
 msgstr "O Tone Studio não envia nada a este pedal. Até ele ser suportado, use o editor da própria Valeton com ele. Você ainda pode experimentar tudo com um {SUPPORTED_EITHER} simulado."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:164
+#: src/renderer/src/screens/rig/Scenes.tsx:172
 msgid "Tone Studio shows that these scenes exist and leaves them as they are. Update Tone Studio to edit them."
 msgstr "O Tone Studio mostra que estas cenas existem e as deixa como estão. Atualize o Tone Studio para editá-las."
 
@@ -14767,7 +14939,7 @@ msgstr "Cortar para a parte audível da música."
 
 #: src/renderer/src/app/overlays/UpdateDialog.tsx:112
 #: src/renderer/src/screens/rig/DisconnectedBanner.tsx:39
-#: src/renderer/src/screens/rig/Scenes.tsx:153
+#: src/renderer/src/screens/rig/Scenes.tsx:161
 #: src/renderer/src/screens/song/SaveIndicator.tsx:72
 #: src/renderer/src/screens/song/stems/StemsPanel.tsx:111
 #: src/renderer/src/screens/song/tonematch/IrMatchCard.tsx:226
@@ -14795,6 +14967,7 @@ msgstr "Baixar ou subir a afinação da música toda sem mudar o tempo"
 msgid "Tuned {0} semitones, as you hear it"
 msgstr "Afinado {0} semitons, como você ouve"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:92
 #: src/renderer/src/screens/rig/Tuner.tsx:35
 #: src/renderer/src/screens/rig/Tuner.tsx:40
 #: src/renderer/src/screens/rig/Tuner.tsx:45
@@ -14888,7 +15061,7 @@ msgstr "Coleção desconhecida {id}"
 msgid "unknown error"
 msgstr "erro desconhecido"
 
-#: src/renderer/src/state/scenes.ts:126
+#: src/renderer/src/state/scenes.ts:145
 msgid "unknown format"
 msgstr "formato desconhecido"
 
@@ -14918,8 +15091,8 @@ msgstr "Desafixar backup"
 msgid "Unplug the pedal, plug it back in, then press Check again."
 msgstr "Desligue o pedal do USB, ligue de novo e aperte Conferir de novo."
 
-#: src/renderer/src/screens/rig/Scenes.tsx:209
-#: src/renderer/src/screens/rig/Scenes.tsx:519
+#: src/renderer/src/screens/rig/Scenes.tsx:218
+#: src/renderer/src/screens/rig/Scenes.tsx:558
 msgid "unsaved change"
 msgstr "alteração não salva"
 
@@ -15320,8 +15493,8 @@ msgstr "Espere o(a) {0}"
 
 #. placeholder {0}: busy.kind
 #. placeholder {0}: d.busy.kind
-#: src/renderer/src/state/device.ts:102
-#: src/renderer/src/state/scenes.ts:114
+#: src/renderer/src/state/device.ts:103
+#: src/renderer/src/state/scenes.ts:133
 msgid "Wait until the {0} finishes"
 msgstr "Espere o(a) {0} terminar"
 
@@ -15418,9 +15591,13 @@ msgstr "O que toca"
 msgid "What the guitar stem shows"
 msgstr "O que o stem da guitarra mostra"
 
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:56
+msgid "What the mod adds to GLOBAL on the {pedal}. Shared by every preset."
+msgstr "O que o mod acrescenta à GLOBAL do {pedal}. Vale para todos os presets."
+
 #. placeholder {0}: letter(k)
 #. placeholder {1}: keyLabel(["Mod", "S"])
-#: src/renderer/src/screens/rig/Scenes.tsx:647
+#: src/renderer/src/screens/rig/Scenes.tsx:686
 msgid "What the Rig plays now goes into scene {0} · {1}"
 msgstr "O que o Rig toca agora vai para a cena {0} · {1}"
 
@@ -15653,7 +15830,7 @@ msgid "Writing {slotText}…"
 msgstr "Gravando {slotText}…"
 
 #. placeholder {0}: slotLabel(get().device, slot)
-#: src/renderer/src/state/device.ts:708
+#: src/renderer/src/state/device.ts:709
 msgid "Writing slot {0}"
 msgstr "Gravando o slot {0}"
 
@@ -15664,7 +15841,7 @@ msgstr "Gravando o slot {0}"
 msgid "Writing slot {0} ({1} of {2})"
 msgstr "Gravando o slot {0} ({1} de {2})"
 
-#: src/renderer/src/state/device.ts:823
+#: src/renderer/src/state/device.ts:824
 msgid "Writing SnapTone slot {slot}"
 msgstr "Gravando o slot de SnapTone {slot}"
 
@@ -15672,12 +15849,12 @@ msgstr "Gravando o slot de SnapTone {slot}"
 msgid "Writing the notes…"
 msgstr "Gravando as notas…"
 
-#: src/renderer/src/state/device.ts:707
+#: src/renderer/src/state/device.ts:708
 msgid "Writing to another slot"
 msgstr "Gravando em outro slot"
 
 #. placeholder {0}: slot + 1
-#: src/renderer/src/state/device.ts:836
+#: src/renderer/src/state/device.ts:837
 msgid "Writing User IR {0}"
 msgstr "Gravando o User IR {0}"
 
