@@ -2,12 +2,19 @@
 # them as GitHub Release v<version>, where <version> comes from app/package.json. Bump it on develop before merging,
 # add its "## [<version>]" section to CHANGELOG.md (that section opens the release notes) and move the README's
 # "### Download v<version>" buttons to the new version.
+# Run by hand (Actions > Release > Run workflow) it builds the branch you pick and leaves the packages as artifacts
+# of the run; nothing is published unless you tick "publish".
 name: Release
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages as a GitHub Release
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -18,6 +25,7 @@ permissions:
 
 env:
   NODE_VERSION: "26"
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
   # onnxruntime-node (through @huggingface/transformers) downloads optional Linux CUDA binaries on install.
   # The 1.21.0 archive now returns 404, which fails npm ci; the app never uses CUDA.
   npm_config_onnxruntime_node_install_cuda: skip
@@ -35,6 +43,8 @@ jobs:
         run: |
           version="$(node -p "require('./app/package.json').version")"
           tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$PUBLISH" != "true" ]; then exit 0; fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists. Bump \"version\" in app/package.json on develop, then merge to main again."
             exit 1
@@ -50,7 +60,6 @@ jobs:
             echo "::error::README.md download links are not for $tag. Replace the old version in the \"### Download\" heading, its #download-… anchor and every releases/download/… link, then merge to main again."
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   test:
     needs: version
@@ -102,6 +111,19 @@ jobs:
         env:
           # No Developer ID / Authenticode certificate yet: build unsigned instead of searching the keychain.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      # The app from the .dmg has a valid ad-hoc signature and stays open: nobody opens these packages before the release.
+      - name: Open the packaged Mac app
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" dist/*-arm64.dmg
+          cp -R "$RUNNER_TEMP/dmg/VLTN Tone Studio.app" "$RUNNER_TEMP/"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          codesign --verify --deep --strict "$RUNNER_TEMP/VLTN Tone Studio.app"
+          "$RUNNER_TEMP/VLTN Tone Studio.app/Contents/MacOS/VLTN Tone Studio" &
+          pid=$!
+          sleep 20
+          kill -0 "$pid" || { echo "::error::The packaged Mac app closed by itself"; exit 1; }
+          kill "$pid"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: packages-${{ matrix.os }}
@@ -116,6 +138,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: github.event_name == 'push' || inputs.publish
     needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
