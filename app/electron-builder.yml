@@ -41,7 +41,7 @@ extraResources:
 # are signed and the updater also verifies the Authenticode publisher.
 publish:
   provider: github
-  owner: grzmol
+  owner: GrooveGurus
   repo: VLTN-Tone-Studio
   releaseType: release
 

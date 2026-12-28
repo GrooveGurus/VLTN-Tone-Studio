@@ -81,6 +81,8 @@ Anything that sends bytes to a real pedal needs extra care:
 3. Move the README's `### Download v...` buttons to the new version.
 4. Merge into `main`. `.github/workflows/release.yml` typechecks, runs both test suites, builds the macOS (arm64 and x64), Windows, AppImage and `.deb` packages and publishes the GitHub Release `vx.y.z`. It fails if that release already exists.
 
+To get packages of a branch without a release, run the *Release* workflow by hand (Actions › Release › *Run workflow*) and leave *publish* off: the packages are artifacts of the run. A Mac package needs a macOS host for its ad-hoc signature, so build it there and not on Linux.
+
 Packages are unsigned for now. The TONE3000 sign-in in release builds needs the repository secret `T3K_CLIENT_ID`.
 
 ## Where to look

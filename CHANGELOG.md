@@ -2,6 +2,20 @@
 
 All notable changes to VLTN Tone Studio. Versions match `app/package.json` and the GitHub Releases. The release workflow copies the section of the version it publishes into the release notes.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **GP-Snap with Prism, on the GP-200 (1.1) and the GP-200LT (0.4).** The editor works with what the new versions of the mod add ([GP-Snap](docs/DEVICES.md#gp-snap-the-groovegurus-mod)):
+  - Scenes of a preset with a momentary CTRL, or with the PRE 2 on a CTRL, can be read and edited again. They showed as "Saved by a newer mod". Saving a scene keeps both, and a CTRL can be made momentary while you edit a scene.
+  - The parameter a momentary CTRL moves while you hold it (Param, Value and Time on the pedal) shows among the scene's changes and stays when you save, rename or delete a scene.
+  - Saving a scene with another effect in any block works as on the pedal: what a scene can't hold itself changes in the preset and every scene, and the save asks first when the block is in use. The preset is backed up before it is written.
+  - *Device* has a card with the mod's own settings: tap tempo, scene footswitches, hold time, tuner style and output balance.
+  - Effects of PRE, DST, EQ and MOD in the WAH block, and the mod's Cloud reverb with its knobs.
+  - CTRL 4 is always shown with the scenes with Prism, as on the pedal. The GP-200LT's mod shows as "GP-Snap LT", and its footswitches as PATCH−, PATCH+, CTRL and TAP.
+
+### Fixed
+- **Updates come from this project's releases.** Builds of the GrooveGurus fork looked for new versions in the original repository, so an update could have replaced them with a version without the GP-Snap features. The 1.0.0 build still looks there: download 1.1.0 by hand once.
+
 ## [1.0.0] - 2026-11-20
 
 ### Added
@@ -326,6 +340,7 @@ All notable changes to VLTN Tone Studio. Versions match `app/package.json` and t
 - TONE3000 sign-in, tone lists and downloads.
 - Release builds for macOS (`.dmg`), Windows (NSIS) and Linux (AppImage, `.deb`).
 
+[1.1.0]: https://github.com/GrooveGurus/VLTN-Tone-Studio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/grzmol/VLTN-Tone-Studio/compare/v0.8.0...v0.8.1
