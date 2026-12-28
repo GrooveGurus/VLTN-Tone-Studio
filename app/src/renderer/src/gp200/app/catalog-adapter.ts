@@ -2,7 +2,7 @@
 // ModelInfo/ParamInfo shape, so GP-200 blocks render like the GP-5 family's. Param index = the XML control ID (0..14,
 // the f32[15] slot and the 0x0005 param byte); values are wire values (Combox TrueIDs included).
 import { BLOCKS, type BlockName } from "@/gp200/lib/protocol.mjs";
-import { defaultValue, modelByFxid, modelsForBlock, optionValues, tempoSyncBinding, type CatalogKnob, type CatalogModel, type Gp200Catalog } from "@/gp200/lib/catalog.mjs";
+import { MOD_MODELS, defaultValue, modelByFxid, modelsForBlock, optionValues, tempoSyncBinding, type CatalogKnob, type CatalogModel, type Gp200Catalog } from "@/gp200/lib/catalog.mjs";
 import type { ModGuest } from "@/gp200/lib/mod-service.mjs";
 import type { ModelInfo, ParamInfo } from "@/state/device-types";
 
@@ -88,8 +88,8 @@ export function toModelInfo(model: CatalogModel): Gp200ModelInfo {
 
 const codeOf = (block: number | Gp200BlockCode): Gp200BlockCode => (typeof block === "number" ? (BLOCKS[block] as Gp200BlockCode) : block);
 
-/** Blocks that take guests in the mod (gp-200-re mods/cenas/src/convidados_tab.h, CONV_DEST): PRE DST EQ MOD DLY RVB. */
-export const GUEST_BLOCKS: ReadonlySet<Gp200BlockCode> = new Set<Gp200BlockCode>(["PRE", "DST", "EQ", "MOD", "DLY", "RVB"]);
+/** Blocks that take guests in the mod (gp-200-re mods/gp-snap/src/convidados_tab.h, CONV_DEST); WAH from GP-Snap 1.1 on. */
+export const GUEST_BLOCKS: ReadonlySet<Gp200BlockCode> = new Set<Gp200BlockCode>(["PRE", "WAH", "DST", "EQ", "MOD", "DLY", "RVB"]);
 
 const GUESTS = new WeakMap<CatalogModel, Map<Gp200BlockCode, Gp200ModelInfo>>();
 
@@ -120,9 +120,11 @@ export function gp200ModelByFxid(catalog: Gp200Catalog, fxid: number, block: num
   return origin ? toGuestInfo(origin, block) : undefined;
 }
 
-/** Every model of `block` (index or code), in the editor's list order; then the mod's `guests` for it, in its order. */
-export function gp200ModelsForBlock(catalog: Gp200Catalog, block: number | Gp200BlockCode, guests: readonly ModGuest[] = []): Gp200ModelInfo[] {
-  const native = modelsForBlock(catalog, block).map(toModelInfo);
+/** Every model of `block` (index or code), in the editor's list order; the mod's own (`modModels`), like the pedal's
+ * list; then the mod's `guests` for it, in its order. */
+export function gp200ModelsForBlock(catalog: Gp200Catalog, block: number | Gp200BlockCode, guests: readonly ModGuest[] = [], modModels = false): Gp200ModelInfo[] {
+  const added = modModels ? MOD_MODELS.filter((m) => m.module === codeOf(block)) : [];
+  const native = [...modelsForBlock(catalog, block), ...added].map(toModelInfo);
   const own = new Set(native.map((m) => m.fxid));
   const extra = guests.flatMap((g) => {
     const origin = own.has(g.fxid) ? undefined : modelByFxid(catalog, g.fxid, g.fromBlock);

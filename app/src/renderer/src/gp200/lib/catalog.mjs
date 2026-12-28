@@ -134,6 +134,28 @@ function indexOf(catalog) {
   }
   return ix;
 }
+const percent = (id, name, def) => ({ kind: "Knob", name, idx: id, id, type: 0, default: def, min: 0, max: 100, step: 1 });
+/**
+ * Effects the GP-Snap mod adds to the pedal (gp-200-re mods/gp-snap/src/proprios.h), in no Valeton catalog: Cloud, a
+ * reverb. A preset that uses one names it with any catalog; modelsForBlock doesn't list them (a stock pedal has none).
+ */
+export const MOD_MODELS = Object.freeze([
+  {
+    name: "Cloud",
+    module: "RVB",
+    code: 0x0c0000f1,
+    index: 0,
+    knobs: [
+      percent(0, "Mix", 40),
+      { ...percent(1, "Pre Delay", 20), max: 300, suffix: "ms" },
+      percent(2, "Decay", 55),
+      percent(3, "Damp", 40),
+      percent(4, "Mod", 35),
+      { kind: "Switch", name: "Trail", idx: 5, id: 5, type: 0, default: 1 },
+    ],
+  },
+]);
+const MOD_BY_FXID = new Map(MOD_MODELS.map((m) => [m.code, [m]]));
 const blockName = (block) => (typeof block === "number" ? BLOCKS[block] : String(block).toUpperCase());
 
 /**
@@ -141,7 +163,7 @@ const blockName = (block) => (typeof block === "number" ? BLOCKS[block] : String
  * pass `block` to get that module's entry; without it the first entry wins.
  */
 export function modelByFxid(catalog, fxid, block) {
-  const list = indexOf(catalog).byFxid.get(fxid >>> 0);
+  const list = indexOf(catalog).byFxid.get(fxid >>> 0) ?? MOD_BY_FXID.get(fxid >>> 0);
   if (!list) return undefined;
   return block === undefined ? list[0] : list.find((a) => a.module === blockName(block));
 }

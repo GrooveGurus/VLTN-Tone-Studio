@@ -4,6 +4,7 @@ import {
   NOTIFY,
   OP,
   STATUS,
+  crc32,
   decodeGuests,
   decodeHello,
   decodeRecordChunk,
@@ -11,10 +12,13 @@ import {
   decodeSceneRecord,
   decodeServiceData,
   decodeSettingsRecord,
+  defaultSettings,
   encodeRequest,
   encodeSceneRecord,
   encodeSettingsRecord,
   floatToBits,
+  modCaps,
+  sweepEffect,
   SceneRecordError,
   withModService,
 } from "../lib/mod-service.mjs";
@@ -107,7 +111,8 @@ test("format 4 records (CTRL 1-4 per scene) match the reference serializer", () 
   assert.deepEqual(b.scenes[3].ctrl, [0, 0x100, 0, 0]);
   // a scene with CTRL alone is format 4; masks must be 4 x 11 bits
   assert.equal(decodeSceneRecord(encodeSceneRecord({ owner: 9, scenes: [{ ctrl: [1, 0, 0, 0] }] })).format, 4);
-  assert.throws(() => encodeSceneRecord({ owner: 9, scenes: [{ ctrl: [0x800, 0, 0, 0] }] }), SceneRecordError);
+  assert.throws(() => encodeSceneRecord({ owner: 9, scenes: [{ ctrl: [0x2000, 0, 0, 0] }] }), SceneRecordError);
+  assert.throws(() => encodeSceneRecord({ owner: 9, scenes: [{ ctrl: [0x800, 0, 0, 0] }] }), /no PRE 2/);
 });
 
 test("encoder picks the lowest format, drops empty scenes, refuses what the pedal would", () => {
@@ -123,12 +128,70 @@ test("encoder picks the lowest format, drops empty scenes, refuses what the peda
   assert.throws(() => decodeSceneRecord(bytes), /checksum/);
 });
 
+test("format 5 and 6 records (PRE 2 on a CTRL, momentary CTRLs) match the reference serializer", () => {
+  const recs = V.records56.map((h) => {
+    const rec = decodeSceneRecord(hex(h));
+    assert.deepEqual(encodeSceneRecord(rec), hex(h), `format ${rec.format}`);
+    return rec;
+  });
+  assert.deepEqual(recs.map((r) => r.format), [5, 6, 6]);
+  assert.deepEqual([recs[0].pre2.ctrl, recs[0].momentary, recs[0].scenes[1].ctrl], [0b0010, 0, [0x804, 0, 0, 0x200]]);
+  assert.deepEqual([recs[1].pre2.ctrl, recs[1].momentary, recs[1].scenes[0].ctrl], [0, 0b0001, [0x1004, 0x880, 0, 0x1200]]);
+  assert.deepEqual([recs[2].pre2, recs[2].momentary, recs[2].scenes], [null, 0b1000, [null, null, null, null]]);
+  assert.throws(() => encodeSceneRecord({ owner: 9, momentary: 0x10 }), SceneRecordError);
+});
+
+test("format 7 records (the parameter a momentary CTRL moves) match the reference serializer", () => {
+  const recs = V.records7.map((h) => {
+    const rec = decodeSceneRecord(hex(h));
+    assert.deepEqual(encodeSceneRecord(rec), hex(h));
+    assert.equal(rec.format, 7);
+    return rec;
+  });
+  const dst = sweepEffect(0x03000000);
+  const dly = sweepEffect(0x0b00001f);
+  assert.deepEqual(recs[0].sweeps, [{ block: 2, slot: 0, time: 15, effect: dst, bits: floatToBits(80) }, null, null, null]);
+  assert.equal(recs[1].sweeps, undefined);
+  assert.deepEqual(recs[1].scenes[0].ctrl, [0x1004, 0, 0, 0x1100]);
+  assert.deepEqual(recs[1].scenes[0].sweeps[3], { block: 8, slot: 2, time: 100, effect: dly, bits: floatToBits(-6) });
+  assert.deepEqual([recs[2].pre2.ctrl, recs[2].sweeps[3].bits, recs[2].scenes[1].sweeps[0].time], [2, floatToBits(60), 20]);
+  // a CTRL that is no longer momentary loses it, and the record goes back to a lower format
+  assert.equal(decodeSceneRecord(encodeSceneRecord({ ...recs[0], momentary: 0b0010 })).format, 6);
+  assert.throws(() => encodeSceneRecord({ owner: 9, momentary: 1, sweeps: [{ ...recs[0].sweeps[0], time: 101 }] }), SceneRecordError);
+});
+
 test("settings record", () => {
   const b = encodeSettingsRecord({ tapTempo: "global" });
   assert.equal(b.length, 20);
-  assert.deepEqual(decodeSettingsRecord(b), { tapTempo: "global" });
-  assert.deepEqual(decodeSettingsRecord(encodeSettingsRecord()), { tapTempo: "preset" });
-  const off = encodeSettingsRecord({ tapTempo: "disabled" });
-  assert.equal(off[16], 2);
-  assert.deepEqual(decodeSettingsRecord(off), { tapTempo: "disabled" });
+  assert.deepEqual(decodeSettingsRecord(b), { ...defaultSettings(), tapTempo: "global" });
+  assert.deepEqual(decodeSettingsRecord(encodeSettingsRecord()), defaultSettings());
+  assert.equal(encodeSettingsRecord({ tapTempo: "disabled" })[16], 2);
+  // the bytes GP-Snap 1.1 writes (cenas.c ajustes_grava): Scene FS and tuner in byte 1, hold time, signed balance
+  const all = { tapTempo: "preset", sceneFs: "pedal", holdTime: 0.5, tuner: "boxes", balance: -3 };
+  const rec = encodeSettingsRecord(all);
+  assert.deepEqual([...rec.subarray(16)], [0, 1 | 4, 2, 0xfd]);
+  assert.deepEqual(decodeSettingsRecord(rec), all);
+  // one change leaves the others
+  assert.deepEqual(decodeSettingsRecord(encodeSettingsRecord({ tapTempo: "global" }, rec)), { ...all, tapTempo: "global" });
+  assert.throws(() => encodeSettingsRecord({ balance: 21 }), RangeError);
+  assert.throws(() => encodeSettingsRecord({ holdTime: 2 }), RangeError);
+});
+
+test("the GP-200LT's settings record keeps its MIDI CCs, and its tuner starts on Boxes", () => {
+  const body = Uint8Array.from([0, 0, 0, 0, 80, 81, 82, 83, 69, 70, 71, 72, 84, 85, 86, 87, 88, 89, 90, 1]);
+  const crc = crc32(body);
+  const lt = Uint8Array.from([0x47, 0x50, 0x41, 0x4a, 3, 0, 0, 0, 20, 0, 0, 0, crc & 0xff, (crc >>> 8) & 0xff, (crc >>> 16) & 0xff, crc >>> 24, ...body]);
+  assert.equal(decodeSettingsRecord(lt, { boxesDefault: true }).tuner, "boxes");
+  const next = encodeSettingsRecord({ tuner: "matrix", balance: 6 }, lt);
+  assert.deepEqual([...next.subarray(20)], [...body.subarray(4)]);
+  assert.deepEqual(decodeSettingsRecord(next, { boxesDefault: true }), { ...defaultSettings({ boxesDefault: true }), tuner: "matrix", balance: 6 });
+});
+
+test("what each version of the mod can do", () => {
+  const caps = (version, device = "gp200") => modCaps({ version }, device);
+  assert.deepEqual(caps("1.0.3"), { gestures: false, suite: false, tapDisabled: true, boxesDefault: false });
+  assert.deepEqual(caps("1.1.0"), { gestures: true, suite: true, tapDisabled: false, boxesDefault: false });
+  assert.deepEqual(caps("0.1.7", "gp200lt"), { gestures: true, suite: false, tapDisabled: true, boxesDefault: true });
+  assert.deepEqual(caps("0.3.0", "gp200lt"), { gestures: true, suite: true, tapDisabled: true, boxesDefault: true });
+  assert.deepEqual(caps("0.4.0", "gp200lt"), caps("1.1.0"));
 });

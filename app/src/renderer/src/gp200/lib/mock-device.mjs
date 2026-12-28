@@ -43,7 +43,7 @@ import {
 import { applyPatchEdits, encodePatchImage, expIndex, imageOf, normalizeStored, parsePatch } from "./prst.mjs";
 import { SNAPTONE, checkGp200SnapTone } from "./snaptone.mjs";
 import { defaultParams } from "./catalog.mjs";
-import { MOD_GUEST_TABLE } from "./mock-guests.mjs";
+import { MOD_GUEST_TABLE, WAH_GUEST_TABLE } from "./mock-guests.mjs";
 import {
   FEATURE,
   NOTIFY,
@@ -58,12 +58,19 @@ import {
   decodeSceneRecord,
   decodeServiceData,
   decodeSettingsRecord,
+  encodeSettingsRecord,
+  modCaps,
   encodeReply,
 } from "./mod-service.mjs";
 
 const MOD_INDICES = 42; // record-store indices 258-299
 /** The mod's guest list per destination block, as cenas 0.8.x answers GUESTS. */
-const MOD_GUESTS = Object.fromEntries(Object.entries(MOD_GUEST_TABLE).map(([b, rows]) => [b, rows.map(([fxid, fromBlock, fromPos, sliceKb]) => ({ fxid, fromBlock, fromPos, sliceKb }))]));
+const guestRows = (rows) => rows.map(([fxid, fromBlock, fromPos, sliceKb]) => ({ fxid, fromBlock, fromPos, sliceKb }));
+const MOD_GUESTS = Object.fromEntries(Object.entries(MOD_GUEST_TABLE).map(([b, rows]) => [b, guestRows(rows)]));
+/** `mod` option of a pedal running GP-Snap 1.1 (Prism): scene records up to format 7, guests on WAH, all its settings. */
+export const PRISM_MOD = Object.freeze({ version: "1.1.0", guests: { ...MOD_GUESTS, 1: guestRows(WAH_GUEST_TABLE) } });
+/** The same on a GP-200LT: GP-Snap LT 0.4. */
+export const PRISM_LT_MOD = Object.freeze({ ...PRISM_MOD, version: "0.4.0", firmwareTag: "LT18" });
 const MOD_DEFAULTS = Object.freeze({ name: "cenas", letter: "C", version: "0.8.4", firmwareTag: "V182", features: 0x7f, guests: MOD_GUESTS });
 
 /** One fxid per block for generated patches (ids seen in an editor-written patch of the RE vectors). */
@@ -559,6 +566,7 @@ export class MockGp200 {
 
   #modInit(opts) {
     const m = { ...MOD_DEFAULTS, ...opts, records: new Array(MOD_INDICES).fill(null), settings: opts.settings ?? null };
+    m.caps = modCaps(m, this.device);
     m.sceneMode = false;
     m.activeScene = NO_SCENE;
     m.hello = false;
@@ -650,13 +658,15 @@ export class MockGp200 {
         return this.#modReply(op, seq, MOD_STATUS.OK, arg, [...u16(s ? s.length : 0), ...u16(s ? 299 : 0), ...(s ?? [])]);
       }
       case MOD_OP.SETTINGS_WRITE: {
-        const rec = payload.subarray(4);
+        const rec = Uint8Array.from(payload.subarray(4));
         try {
           decodeSettingsRecord(rec);
         } catch {
           return this.#modReply(op, seq, MOD_STATUS.CHECKSUM, arg);
         }
-        m.settings = Uint8Array.from(rec);
+        if (rec[16] === 2 && !m.caps.tapDisabled) return this.#modReply(op, seq, MOD_STATUS.ARG, arg);
+        // a mod without them stores the settings it doesn't know as 0
+        m.settings = m.caps.gestures ? rec : encodeSettingsRecord({ tapTempo: decodeSettingsRecord(rec).tapTempo });
         this.#modNotify(NOTIFY.SETTINGS);
         return this.#modReply(op, seq, MOD_STATUS.OK, arg);
       }
@@ -741,8 +751,9 @@ export class MockGp200 {
     } catch {
       return ack(MOD_STATUS.CHECKSUM, total);
     }
+    if (rec.format > (m.caps.gestures ? 7 : 4)) return ack(MOD_STATUS.CHECKSUM, total);
     if (rec.owner !== this.modOwner(slot)) return ack(MOD_STATUS.OWNER, total);
-    if (rec.scenes.every((x) => !x) && !rec.pre2) {
+    if (rec.scenes.every((x) => !x) && !rec.pre2 && !rec.momentary) {
       this.#modDelete(slot);
       return ack(MOD_STATUS.OK, total);
     }

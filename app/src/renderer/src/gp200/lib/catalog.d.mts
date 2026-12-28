@@ -57,6 +57,8 @@ export interface XmlNode {
 export function parseXml(text: string): XmlNode;
 /** algorithm.xml text (the user's own file) -> catalog. Throws a plain-language Error when it is not one. */
 export function buildCatalogFromXml(xmlText: string, opts?: { device?: string; source?: string }): Gp200Catalog;
+/** Effects the GP-Snap mod adds (Cloud); modelByFxid knows them with any catalog, modelsForBlock doesn't list them. */
+export const MOD_MODELS: readonly CatalogModel[];
 export function modelByFxid(catalog: Gp200Catalog, fxid: number, block?: string | number): CatalogModel | undefined;
 export function modelsForBlock(catalog: Gp200Catalog, block: string | number): CatalogModel[];
 export function optionValues(knob: CatalogKnob): number[];

@@ -2,6 +2,7 @@
 // Screens read state with `useDevice(selector)` and call actions on `useDevice.getState()`.
 // Pedal models come from the registry (@shared/devices). Presets of every family share the model below: block indices
 // follow the model's storage order, profileFor(device).blocks; state/preset-codec.ts reads and edits each family's bytes.
+import type { ModCaps } from "@/gp200/lib/mod-service.mjs";
 import type { DeviceHostStatus } from "@shared/host/device";
 import type { DeviceFamily, DeviceKey } from "@shared/devices";
 import type { ExpEdit, ExpSettings, GlobalName as Gp5GlobalName, GlobalSpec, Gp5FamilyKey } from "@/gp5/lib/session.mjs";
@@ -211,8 +212,13 @@ export type DeviceFeature =
   | "modScenesWrite"
   /** GrooveGurus mod: its global settings (tap tempo per preset or global) */
   | "modSettings"
+  /** GrooveGurus mod: its own settings changed from the app (HELLO's SETTINGS_WRITE bit) */
+  | "modSettingsWrite"
   /** GrooveGurus mod: guest effects each block offers */
   | "modGuests";
+
+/** The mod a simulated GP-200 runs: none, GrooveGurus 0.8.4, or GP-Snap with Prism (1.1, LT 0.4). */
+export type SimulatedMod = boolean | "prism";
 
 /** Custom firmware the pedal answered for (the GrooveGurus mod's HELLO, gp-200-re RFC-0030). */
 export interface ModFirmware {
@@ -226,6 +232,8 @@ export interface ModFirmware {
   base: string;
   /** scene records used / free / total on the pedal */
   sceneRecords: { used: number; free: number; total: number };
+  /** What this version of the mod does beyond the features above */
+  caps: ModCaps;
 }
 
 /**
@@ -374,7 +382,7 @@ export interface DeviceState {
   setGp50Extras(on: boolean): void;
 
   // connection
-  connect(mode?: DeviceMode, opts?: { mockDevice?: DeviceKey; mockMod?: boolean }): Promise<void>;
+  connect(mode?: DeviceMode, opts?: { mockDevice?: DeviceKey; mockMod?: SimulatedMod }): Promise<void>;
   disconnect(): Promise<void>;
   /** Re-read names, slot and the active preset */
   sync(): Promise<void>;

@@ -83,7 +83,9 @@ export function encodeWriteChunk(total: number, bytes: Bytes): Uint8Array;
 export function crc32(bytes: ArrayLike<number>): number;
 
 export const SCENE_MAGIC: "GPSC";
-export const SCENE_FORMAT_MAX: 4;
+export const SCENE_FORMAT_MAX: 6;
+export const CTRL_PRE2: 0x800;
+export const CTRL_MOMENTARY: 0x1000;
 export const SCENE_CTRLS: 4;
 export const SCENE_RECORD_MAX: 0x54c;
 export const SCENE_COUNT: 4;
@@ -97,6 +99,18 @@ export interface SceneParam {
   slot: number;
   bits: number;
 }
+/** The parameter that moves while a momentary CTRL is held (format 7, gp-200-re RFC-0044). */
+export interface CtrlSweep {
+  block: number;
+  slot: number;
+  /** Tenths of a second it takes to get there; 0 = off */
+  time: number;
+  /** sweepEffect() of the effect it was chosen on; with another one in the block the pedal ignores it */
+  effect: number;
+  /** f32 bits it moves to */
+  bits: number;
+}
+export function sweepEffect(fxid: number): number;
 export interface Scene {
   name: string;
   /** null = as the base */
@@ -108,28 +122,57 @@ export interface Scene {
   reserve: Record<number, { fxid: number; params: number[] }>;
   /** PRE 2 on/off in this scene; null = as the base */
   pre2: boolean | null;
-  /** Blocks of CTRL 1-4 in this scene (bit i = block i; format 4, cenas 0.8.3+); null = as the base */
+  /** CTRL 1-4 in this scene: bit i = block i, plus CTRL_PRE2 and CTRL_MOMENTARY (formats 4-6); null = as the base */
   ctrl: number[] | null;
+  /** The sweeps of its momentary CTRL 1-4, only with its own `ctrl`; left out without any */
+  sweeps?: (CtrlSweep | null)[];
 }
 export interface ScenePre2 {
   fxid: number;
   enabled: boolean;
   params: number[];
+  /** bit n = CTRL n + 1 switches the PRE 2 in the base (format 5) */
+  ctrl?: number;
 }
 export interface SceneRecord {
   format: number;
   owner: number;
   scenes: (Scene | null)[];
   pre2: ScenePre2 | null;
+  /** bit n = CTRL n + 1 is momentary in the base (format 6) */
+  momentary: number;
+  /** The base's sweeps of CTRL 1-4 (format 7); left out without any */
+  sweeps?: (CtrlSweep | null)[];
 }
 export function decodeSceneRecord(data: Bytes): SceneRecord;
-export function encodeSceneRecord(rec: { owner: number; scenes?: (Partial<Scene> | null)[]; pre2?: ScenePre2 | null }): Uint8Array;
+export function encodeSceneRecord(rec: { owner: number; scenes?: (Partial<Scene> | null)[]; pre2?: ScenePre2 | null; momentary?: number; sweeps?: (CtrlSweep | null)[] | null }): Uint8Array;
 
 export interface ModSettings {
-  /** "disabled": TAP doesn't tap, it is CTRL 4 (cenas 0.8.3+) */
+  /** "disabled": TAP doesn't tap, it is CTRL 4 (ModCaps.tapDisabled) */
   tapTempo: "preset" | "global" | "disabled";
+  /** Scene mode's footswitches: the GP-Snap layout, or each one's GLOBAL function */
+  sceneFs: "gpsnap" | "pedal";
+  /** Seconds a footswitch is held */
+  holdTime: number;
+  tuner: "boxes" | "matrix";
+  /** dB cut of one main output: > 0 the left, < 0 the right (-20..20) */
+  balance: number;
 }
-export function decodeSettingsRecord(data: Bytes): ModSettings;
-export function encodeSettingsRecord(settings?: Partial<ModSettings>): Uint8Array;
+export const HOLD_TIMES: readonly number[];
+export const BALANCE_MAX: 20;
+export function defaultSettings(opts?: { boxesDefault?: boolean }): ModSettings;
+export function decodeSettingsRecord(data: Bytes, opts?: { boxesDefault?: boolean }): ModSettings;
+export function encodeSettingsRecord(settings?: Partial<ModSettings>, base?: Bytes | null): Uint8Array;
+export interface ModCaps {
+  /** Scene FS and Hold Time settings, momentary CTRLs */
+  gestures: boolean;
+  /** Tuner style and output balance settings, and the mod's own effects (Cloud) */
+  suite: boolean;
+  /** Tap Tempo has "disabled" */
+  tapDisabled: boolean;
+  /** The tuner is Boxes unless Matrix was chosen (the LT before 0.4) */
+  boxesDefault: boolean;
+}
+export function modCaps(hello: Pick<ModHello, "version">, device: string | null): ModCaps;
 export function bitsToFloat(bits: number): number;
 export function floatToBits(x: number): number;

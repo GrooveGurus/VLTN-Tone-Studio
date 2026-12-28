@@ -3,11 +3,11 @@
 // every frame, never waits for ACKs (there are none), verifies full writes by reading back, moves off the active slot
 // before writing it, refuses the dangerous frames, and sends nothing at all once the pedal reports update mode.
 import { Gp200Error, Gp200Session, type Gp200Event, type Gp200FamilyKey, type Gp200Timing, type Gp200Transport, type NameEntry, type UploadResult } from "@/gp200/lib/session.mjs";
-import { MockGp200, type MockGp200Options } from "@/gp200/lib/mock-device.mjs";
+import { MockGp200, PRISM_LT_MOD, PRISM_MOD, type MockGp200Options } from "@/gp200/lib/mock-device.mjs";
 import { BUILT_IN_CATALOG } from "@/gp200/lib/catalog-data.mjs";
 import { GLOBAL_EQ_BANDS, PATCH_SETTING, type DecodedMessage } from "@/gp200/lib/protocol.mjs";
 import { buildPrst, imagesMatch, parsePatch } from "@/gp200/lib/prst.mjs";
-import { STATUS as MOD_STATUS, type ModGuest, type ModHello, type ModSettings, type Scene, type ScenePre2 } from "@/gp200/lib/mod-service.mjs";
+import { STATUS as MOD_STATUS, modCaps, type ModGuest, type ModHello, type ModSettings, type Scene, type ScenePre2, type SceneRecord } from "@/gp200/lib/mod-service.mjs";
 import { connectWebMidi } from "@/gp5/lib/transport-webmidi.mjs";
 import { profileFor, type DeviceKey } from "@shared/devices";
 import type { BackupEntry, ConnectionError, DeviceFeature, GlobalEq, GlobalName, Globals, ModFirmware, SlotName } from "../device-types";
@@ -84,11 +84,13 @@ const BASE_FEATURES: readonly DeviceFeature[] = ["exportPreset", "liveBpm", "glo
 
 /**
  * The GrooveGurus mod's HELLO → what the store shows, as the pedal's About says it: "GrooveGurus C0.8.4" up to 0.8.4,
- * "GP-Snap 1.0.0" from 1.0 (the mod renamed, ADR-0034; its HELLO still says "cenas" and "C" so editors know it).
+ * "GP-Snap 1.0.0" from 1.0 (the mod renamed, ADR-0034; its HELLO still says "cenas" and "C" so editors know it), and
+ * "GP-Snap LT 0.2.0" on the GP-200LT, whose mod always had that name.
  */
-function modFirmware(h: ModHello): ModFirmware {
+function modFirmware(h: ModHello, device: DeviceKey | null): ModFirmware {
   const major = Number(h.version.split(".")[0]);
-  return { label: major >= 1 ? t`GP-Snap ${h.version}` : t`GrooveGurus ${h.letter}${h.version}`, name: h.name, letter: h.letter, version: h.version, base: h.firmwareTag, sceneRecords: { ...h.scenes } };
+  const label = device === "gp200lt" ? t`GP-Snap LT ${h.version}` : major >= 1 ? t`GP-Snap ${h.version}` : t`GrooveGurus ${h.letter}${h.version}`;
+  return { label, caps: modCaps(h, device), name: h.name, letter: h.letter, version: h.version, base: h.firmwareTag, sceneRecords: { ...h.scenes } };
 }
 
 export class Gp200Driver implements DeviceDriver {
@@ -105,6 +107,7 @@ export class Gp200Driver implements DeviceDriver {
     if (mod?.has.SCENES_READ) extra.push("modScenes");
     if (mod?.has.SCENES_READ && mod.has.SCENES_WRITE) extra.push("modScenesWrite");
     if (mod?.has.SETTINGS_READ) extra.push("modSettings");
+    if (mod?.has.SETTINGS_READ && mod.has.SETTINGS_WRITE) extra.push("modSettingsWrite");
     if (mod?.has.GUESTS) extra.push("modGuests");
     return [...BASE_FEATURES, ...extra];
   }
@@ -156,7 +159,7 @@ export class Gp200Driver implements DeviceDriver {
     opts: DriverOptions & { timing?: Partial<Gp200Timing>; mock?: Omit<MockGp200Options, "type"> },
   ): Promise<Gp200Driver> {
     // The generated bank loads its models with the built-in catalog's defaults, like the editor would.
-    const mock = new MockGp200({ catalog: BUILT_IN_CATALOG, ...FAST_SIMULATOR.mock, ...(opts.simulatedMod ? { mod: true as const } : {}), ...opts.mock, type: device });
+    const mock = new MockGp200({ catalog: BUILT_IN_CATALOG, ...FAST_SIMULATOR.mock, ...(opts.simulatedMod ? { mod: opts.simulatedMod === "prism" ? (device === "gp200lt" ? PRISM_LT_MOD : PRISM_MOD) : (true as const) } : {}), ...opts.mock, type: device });
     return new Gp200Driver(mock.transport(), `${profileFor(device).name} (simulated)`, { ...opts, timing: { ...FAST_SIMULATOR.timing, ...opts.timing } }, mock);
   }
 
@@ -276,7 +279,7 @@ export class Gp200Driver implements DeviceDriver {
       prst: buildPrst(image),
       globals: snap.globals ? { ...toGlobals(snap.globals, snap.firmware), eq: this.#eq } : null,
       modified: this.#session.dirty || (stored ? !imagesMatch(image, stored) : null),
-      mod: hello ? modFirmware(hello) : null,
+      mod: hello ? modFirmware(hello, this.#session.device) : null,
     };
   }
 
@@ -463,12 +466,12 @@ export class Gp200Driver implements DeviceDriver {
   }
 
   /** Encoded with the slot's record number, verified by reading back; "busy" (the pedal returning to the base) is retried. */
-  async writeScenes(slot: number, scenes: (Scene | null)[], pre2: ScenePre2 | null): Promise<SlotScenes> {
+  async writeScenes(slot: number, scenes: (Scene | null)[], pre2: ScenePre2 | null, momentary = 0, sweeps?: SceneRecord["sweeps"]): Promise<SlotScenes> {
     for (let attempt = 1; ; attempt++) {
       try {
         // Nothing left to store: the delete op (an empty record can't be encoded; the firmware deletes it either way).
-        if (scenes.every((x) => !x) && !pre2) await this.#session.deleteScenes(slot, { confirm: true });
-        else await this.#session.writeScenes(slot, { scenes, pre2 }, { confirm: true, verify: true });
+        if (scenes.every((x) => !x) && !pre2 && !momentary) await this.#session.deleteScenes(slot, { confirm: true });
+        else await this.#session.writeScenes(slot, { scenes, pre2, momentary, sweeps }, { confirm: true, verify: true });
         break;
       } catch (e) {
         const busy = e instanceof Gp200Error && e.code === "mod" && e.status === MOD_STATUS.BUSY;
@@ -480,8 +483,13 @@ export class Gp200Driver implements DeviceDriver {
   }
 
   async readModSettings(): Promise<ModSettings> {
-    const { tapTempo } = await this.#session.readModSettings();
-    return { tapTempo };
+    const { stored: _, ...settings } = await this.#session.readModSettings();
+    return settings;
+  }
+
+  async writeModSettings(change: Partial<ModSettings>): Promise<ModSettings> {
+    const { stored: _, ...settings } = await this.#session.writeModSettings(change, { confirm: true });
+    return settings;
   }
 
   readModGuests(block: number): Promise<ModGuest[]> {
