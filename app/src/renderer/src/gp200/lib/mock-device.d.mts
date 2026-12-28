@@ -34,6 +34,10 @@ export interface MockGp200Options {
     | null
     | { name?: string; letter?: string; version?: string; firmwareTag?: string; features?: number; guests?: Record<number, ModGuest[]>; scenes?: Record<number, Bytes>; settings?: Bytes };
 }
+/** `mod` option of a pedal running GP-Snap 1.1 (Prism). */
+export const PRISM_MOD: { version: string; guests: Record<number, ModGuest[]> };
+/** `mod` option of a GP-200LT running GP-Snap LT 0.4 (Prism). */
+export const PRISM_LT_MOD: { version: string; firmwareTag: string; guests: Record<number, ModGuest[]> };
 export type MockViolation =
   | { kind: "gap"; gapMs: number }
   | { kind: "deaf"; msLeft: number }

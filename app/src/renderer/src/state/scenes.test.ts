@@ -1,13 +1,14 @@
 // Scenes of the GrooveGurus mod on the simulated GP-200: the firmware's capture/compose rules (scenes-model.ts) and
 // the scenes store end to end (read, play a scene to edit it, save, rename, delete, follow the pedal).
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { decodeSceneRecord, floatToBits } from "@/gp200/lib/mod-service.mjs";
+import { CTRL_MOMENTARY, CTRL_PRE2, decodeSceneRecord, encodeSceneRecord, floatToBits, sweepEffect } from "@/gp200/lib/mod-service.mjs";
 import { getDriver, useDevice } from "./device";
+import type { PresetEdits, PresetState } from "./device-types";
 import type { Gp200Driver } from "./driver/gp200-driver";
 import { defaultParamsFor, editPrst, modelsFor, toPresetState } from "./preset-codec";
 import { useModGuests } from "@/gp200/app/guest-store";
-import { applyScene, captureScene, sceneName, sceneNameError, sceneRows, withScene } from "./scenes-model";
-import { useScenes } from "./scenes";
+import { applyScene, captureScene, planSceneSave, sceneCtrlSwitches, sceneIsEmpty, sceneName, sceneNameError, sceneRows, withScene } from "./scenes-model";
+import { liveExtras, useScenes } from "./scenes";
 
 const stored = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -16,6 +17,8 @@ vi.stubGlobal("localStorage", {
   removeItem: (k: string) => void stored.delete(k),
 });
 
+/** The mod's own reverb. */
+const CLOUD = 0x0c0000f1;
 const dev = () => useDevice.getState();
 const scenes = () => useScenes.getState();
 const driver = () => getDriver() as Gp200Driver;
@@ -278,5 +281,228 @@ describe("scenes store on a modded pedal", () => {
     pedal().setSceneMode(false);
     await until(() => expect(scenes().pedal).toEqual({ sceneMode: false, activeScene: null }));
     expect(scenes()).toMatchObject({ editing: null, mode: "preset" });
+  });
+});
+
+describe("GP-Snap 1.1 (Prism)", () => {
+  beforeAll(async () => {
+    await dev().connect("mock", { mockDevice: "gp200", mockMod: "prism" });
+    await until(() => expect(scenes().current?.slot).toBe(dev().slot));
+    await until(() => expect(scenes().settings).not.toBeNull());
+  }, 30_000);
+  afterAll(async () => {
+    await dev().disconnect();
+  });
+
+  it("offers guests on WAH and the mod's Cloud reverb; a stock pedal lists neither", async () => {
+    await until(() => expect(useModGuests.getState().byBlock?.[9]).toBeDefined());
+    const wah = modelsFor("gp200", 1).filter((m) => m.guest);
+    expect(wah).toHaveLength(71);
+    expect(new Set(wah.map((m) => m.guest!.from))).toEqual(new Set(["PRE", "DST", "EQ", "MOD"]));
+    expect(modelsFor("gp200", 9).filter((m) => !m.guest).at(-1)).toMatchObject({ name: "Cloud", block: "RVB" });
+    expect(defaultParamsFor("gp200", 9, CLOUD).slice(0, 6)).toEqual([40, 20, 55, 40, 35, 1]);
+    useModGuests.setState({ ownModels: false });
+    expect(modelsFor("gp200", 9).some((m) => m.fxid === CLOUD)).toBe(false);
+    useModGuests.setState({ ownModels: true });
+  });
+
+  it("reads a format 6 record and saving a scene keeps its PRE 2, PRE 2 CTRL and momentary bits", async () => {
+    const slot = dev().slot!;
+    const pre2 = { fxid: 5, enabled: true, params: Array(15).fill(0), ctrl: 0b0010 };
+    const owner = scenes().current!.owner;
+    await driver().writeScenes(slot, decodeSceneRecord(encodeSceneRecord({ owner, scenes: [{ name: "LEAD", ctrl: [CTRL_PRE2 | 4, 0, 0, CTRL_MOMENTARY | 2] }], pre2, momentary: 0b0001 })).scenes, pre2, 0b0001);
+    await scenes().refresh();
+    expect(scenes().current!.record).toMatchObject({ format: 6, momentary: 0b0001 });
+
+    await scenes().edit(0);
+    expect(liveExtras(scenes())).toEqual({ pre2: 0b0001, momentary: 0b1000 });
+    await dev().setVolume(33);
+    scenes().toggleMomentary(1);
+    await scenes().save(0);
+    const rec = decodeSceneRecord(pedal().modScenes(slot)!);
+    expect(rec.scenes[0]).toMatchObject({ name: "LEAD", volume: 33, ctrl: [CTRL_PRE2 | 4, CTRL_MOMENTARY, 0, CTRL_MOMENTARY | 2] });
+    expect([rec.pre2, rec.momentary]).toEqual([pre2, 0b0001]);
+    expect(sceneRows(dev().saved!, rec.scenes[0]!, { pre2: 0b0010, momentary: 0b0001 }).some((r) => /DST \+ PRE 2/.test(r.now))).toBe(true);
+
+    // deleting the last scene keeps the preset's PRE 2 and momentary CTRLs
+    await scenes().remove(0);
+    expect(decodeSceneRecord(pedal().modScenes(slot)!)).toMatchObject({ scenes: [null, null, null, null], pre2, momentary: 0b0001 });
+    await scenes().leave();
+  });
+
+  it("reads a format 7 record, shows the parameter a held CTRL moves, and keeps it through a save, a rename and a delete", async () => {
+    const slot = dev().slot!;
+    const { fxid, model } = dev().saved!.blocks[2];
+    const param = model!.params[0];
+    const sweep = { block: 2, slot: param.index, time: 15, effect: sweepEffect(fxid), bits: floatToBits(param.max) };
+    const base = [null, { ...sweep, time: 20 }, null, null];
+    const scene = decodeSceneRecord(encodeSceneRecord({ owner: 2, scenes: [{ name: "LEAD", ctrl: [CTRL_MOMENTARY | 4, 0, 0, 0], sweeps: [sweep, null, null, null] }] })).scenes;
+    await driver().writeScenes(slot, scene, null, 0b0010, base);
+    await scenes().refresh();
+    expect(scenes().current!.record).toMatchObject({ format: 7, sweeps: base });
+    expect(sceneRows(dev().saved!, scene[0]!).map((r) => r.now)).toContainEqual(expect.stringMatching(new RegExp(`DST · momentary · DST ${param.name} to .* in 1\\.5 s`)));
+
+    const stored = () => decodeSceneRecord(pedal().modScenes(slot)!);
+    await scenes().edit(0);
+    await dev().setVolume(41);
+    await scenes().save(0);
+    expect(stored()).toMatchObject({ format: 7, sweeps: base, scenes: [{ volume: 41, sweeps: [sweep, null, null, null] }, null, null, null] });
+    await scenes().rename(0, "SOLO");
+    expect(stored()).toMatchObject({ sweeps: base, scenes: [{ name: "SOLO", sweeps: [sweep, null, null, null] }, null, null, null] });
+    await scenes().leave();
+
+    // a scene started from the base has the base's sweeps, so it stores none of its own
+    await scenes().edit(1);
+    await dev().setVolume(42);
+    await scenes().save(1);
+    expect(stored().scenes[1]).toMatchObject({ volume: 42, ctrl: null });
+    await scenes().leave();
+    await scenes().remove(1);
+    await scenes().remove(0);
+    expect(stored()).toMatchObject({ scenes: [null, null, null, null], momentary: 0b0010, sweeps: base });
+  });
+
+  it("changes the mod's settings on the pedal and keeps what it reads back", async () => {
+    await scenes().changeSettings({ balance: 6 });
+    await scenes().changeSettings({ sceneFs: "pedal" });
+    expect(scenes().settings).toMatchObject({ balance: 6, sceneFs: "pedal", tuner: "matrix", tapTempo: "preset" });
+    expect([...pedal().mod!.settings!.subarray(16)]).toEqual([0, 1, 0, 6]);
+  });
+});
+
+describe("GP-Snap LT with Prism", () => {
+  beforeAll(async () => {
+    await dev().connect("mock", { mockDevice: "gp200lt", mockMod: "prism" });
+    await until(() => expect(scenes().current?.slot).toBe(dev().slot));
+    await until(() => expect(scenes().settings).not.toBeNull());
+    await until(() => expect(useModGuests.getState().byBlock?.[1]).toHaveLength(71));
+  }, 30_000);
+  afterAll(async () => {
+    await dev().disconnect();
+  });
+
+  it("has what the GP-200's has: settings, Cloud, momentary CTRLs; its footswitches keep their names", async () => {
+    expect(dev().mod).toMatchObject({ label: "GP-Snap LT 0.4.0", caps: { gestures: true, suite: true, tapDisabled: false } });
+    expect(scenes().settings).toMatchObject({ tuner: "matrix", tapTempo: "preset" });
+    expect(modelsFor("gp200lt", 9).some((m) => m.fxid === CLOUD)).toBe(true);
+    await scenes().edit(0);
+    scenes().toggleMomentary(3);
+    await scenes().save(0);
+    const scene = scenes().current!.record!.scenes[0]!;
+    expect(scene.ctrl![3] & CTRL_MOMENTARY).toBe(CTRL_MOMENTARY);
+    expect(sceneRows(dev().saved!, scene).map((r) => r.parameter)).toEqual(["CTRL 4 (TAP)"]);
+    expect(sceneCtrlSwitches("gp200lt")[0]).toBe("PATCH−");
+    await scenes().leave();
+  });
+});
+
+describe("a changed effect when a scene is saved (the pedal's rule, gp-200-re RFC-0043)", () => {
+  beforeAll(async () => {
+    await dev().connect("mock", { mockDevice: "gp200", mockMod: true });
+    await until(() => expect(scenes().current?.slot).toBe(dev().slot));
+    await until(() => expect(useModGuests.getState().byBlock?.[7]).toHaveLength(96));
+  }, 30_000);
+  afterAll(async () => {
+    await dev().disconnect();
+  });
+
+  const [AMP, DLY] = [3, 8];
+  const edited = (p: PresetState, e: PresetEdits) => toPresetState(p.slot, editPrst(p.prst, e), p.device);
+  /** The saved preset with DLY on or off, nothing on a CTRL. */
+  const baseWith = (dly: boolean) => edited(dev().saved!, { footswitches: dev().saved!.footswitches.map(() => []), blocks: { [DLY]: { enabled: dly }, [AMP]: { enabled: true } } });
+  /** Another model of `block`, `n` places down its list. */
+  const other = (p: PresetState, block: number, n = 1) => modelsFor("gp200", block).filter((m) => !m.guest && m.fxid !== p.blocks[block].fxid && m.fxid >>> 24 !== 0x0f)[n - 1].fxid;
+  const record = (list: Parameters<typeof withScene>[2][]) => decodeSceneRecord(encodeSceneRecord({ owner: 2, scenes: [0, 1, 2, 3].map((i) => list[i] ?? null) }));
+
+  it("a block nothing uses: the effect goes to the preset, without a question, and old parameters of it leave the scenes", () => {
+    const base = baseWith(false);
+    const b = captureScene(base, edited(base, { volume: base.volume + 1, blocks: { [DLY]: { params: { 0: base.blocks[DLY].params[0] + 1 } } } }), 1).scene;
+    expect(b.params).toHaveLength(1);
+    const fxid = other(base, DLY);
+    const now = edited(base, { blocks: { [DLY]: { enabled: true, fxid, params: { 0: 12 } } } });
+    const plan = planSceneSave(base, now, 0, record([null, b]));
+    expect(plan).toMatchObject({ everywhere: [DLY], asked: [], dropped: [], suggestion: null });
+    expect(plan.base.blocks[DLY]).toMatchObject({ fxid, enabled: false });
+    expect(plan.base.blocks[DLY].params).toEqual(now.blocks[DLY].params);
+    expect(plan.scenes[1]).toMatchObject({ volume: base.volume + 1, params: [] });
+    expect(applyScene(plan.base, plan.scene).blocks[DLY]).toEqual(now.blocks[DLY]);
+  });
+
+  it("a block the preset uses is asked about; a free block that takes the effect is suggested", () => {
+    const off = baseWith(true);
+    const base = edited(off, { blocks: { 7: { enabled: false }, 6: { enabled: false } } });
+    const guest = modelsFor("gp200", 7).find((m) => m.guest?.from === "DLY");
+    const fxid = guest?.fxid ?? other(base, DLY);
+    const plan = planSceneSave(base, edited(base, { blocks: { [DLY]: { fxid } } }), 0, null);
+    expect(plan).toMatchObject({ everywhere: [DLY], asked: [DLY] });
+    if (guest) expect(plan.suggestion?.block).toBe(7);
+    expect(sceneIsEmpty(plan.scene)).toBe(true); // only the effect differed: the preset is that sound now
+  });
+
+  it("a block only another scene uses: asked, and left out when this scene has it off", () => {
+    const base = baseWith(false);
+    const b = captureScene(base, edited(base, { blocks: { [DLY]: { enabled: true } } }), 1).scene;
+    const fxid = other(base, DLY);
+    const on = planSceneSave(base, edited(base, { blocks: { [DLY]: { fxid, enabled: true } } }), 0, record([null, b]));
+    expect(on.asked).toEqual([DLY]);
+    const out = planSceneSave(base, edited(base, { volume: base.volume + 1, blocks: { [DLY]: { fxid } } }), 0, record([null, b]));
+    expect(out).toMatchObject({ everywhere: [], dropped: [expect.stringMatching(/^DLY model/)] });
+    expect(out.base).toBe(base);
+    expect(out.scene).toMatchObject({ volume: base.volume + 1, params: [] });
+  });
+
+  it("AMP stays in the scene; a second effect for it is asked about and replaces the other scene's", () => {
+    const base = baseWith(false);
+    const [one, two] = [other(base, AMP, 1), other(base, AMP, 2)];
+    const first = planSceneSave(base, edited(base, { blocks: { [AMP]: { fxid: one } } }), 0, null);
+    expect(first.everywhere).toEqual([]);
+    expect(first.scene.reserve[AMP].fxid).toBe(one);
+    const rec = record([first.scene]);
+    expect(planSceneSave(base, edited(base, { blocks: { [AMP]: { fxid: one } } }), 1, rec).everywhere).toEqual([]); // shared
+    const second = planSceneSave(base, edited(base, { volume: base.volume + 1, blocks: { [AMP]: { fxid: two } } }), 1, rec);
+    expect(second.asked).toEqual([AMP]);
+    expect(second.base.blocks[AMP].fxid).toBe(two);
+    expect(second.scenes[0]).toBeNull();
+    expect(second.scene.reserve).toEqual({});
+  });
+
+  it("an effect in PRE, AMP or CAB that is off but on a CTRL is kept in the scene", () => {
+    const base = edited(baseWith(false), { footswitches: dev().saved!.footswitches.map((_, n) => (n === 0 ? [AMP] : [])) });
+    const fxid = other(base, AMP);
+    expect(captureScene(base, edited(base, { blocks: { [AMP]: { fxid, enabled: false } } }), 0)).toMatchObject({ dropped: [], scene: { reserve: { [AMP]: { fxid } } } });
+  });
+
+  it("saves only what was agreed to, preset first; a failed scene write puts everything back", { timeout: 40_000 }, async () => {
+    const base = dev().saved!;
+    const slot = dev().slot!;
+    const fxid = other(base, DLY);
+    await scenes().edit(2);
+    await dev().setModel(DLY, fxid);
+    dev().setBlockEnabled(DLY, true);
+    dev().setVolume(base.volume + 4);
+    expect(scenes().capture(2).everywhere).toEqual([DLY]);
+    const inSlot = async () => toPresetState(slot, await driver().exportPreset(slot), dev().device);
+
+    await expect(scenes().save(2, "Solo")).rejects.toMatchObject({ code: "unsafe" });
+    expect((await inSlot()).blocks[DLY].fxid).toBe(base.blocks[DLY].fxid);
+
+    const fail = vi.spyOn(driver(), "writeScenes").mockRejectedValueOnce(new Error("cable"));
+    await expect(scenes().save(2, "Solo", [DLY])).rejects.toThrow("cable");
+    fail.mockRestore();
+    expect((await inSlot()).prst).toEqual(toPresetState(slot, base.prst, dev().device).prst);
+    expect(pedal().modScenes(slot)).toBeNull();
+    expect(dev().preset).toMatchObject({ volume: base.volume + 4 });
+    expect(dev().preset!.blocks[DLY]).toMatchObject({ fxid, enabled: true });
+    expect(scenes()).toMatchObject({ editing: 2, writing: false });
+
+    await scenes().save(2, "Solo", [DLY]);
+    expect((await inSlot()).blocks[DLY]).toMatchObject({ fxid, enabled: base.blocks[DLY].enabled });
+    expect((await inSlot()).volume).toBe(base.volume);
+    expect(decodeSceneRecord(pedal().modScenes(slot)!).scenes[2]).toMatchObject({ name: "Solo", volume: base.volume + 4, params: [], reserve: {} });
+    expect(dev().saved?.blocks[DLY].fxid).toBe(fxid);
+    await until(() => expect(dev().preset).toMatchObject({ volume: base.volume + 4 }));
+    await until(async () => expect((await onPedal()).blocks[DLY]).toMatchObject({ fxid, enabled: true }));
+    expect(scenes()).toMatchObject({ editing: 2, writing: false });
+    await scenes().leave();
   });
 });

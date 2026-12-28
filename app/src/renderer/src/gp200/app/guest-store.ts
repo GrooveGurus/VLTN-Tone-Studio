@@ -7,9 +7,11 @@ import type { ModGuest } from "@/gp200/lib/mod-service.mjs";
 interface ModGuestsState {
   /** Guests per destination block index (0-10); null without a modded pedal or before the read */
   byBlock: Readonly<Record<number, readonly ModGuest[]>> | null;
+  /** The connected pedal has the mod's own effects (Cloud) */
+  ownModels: boolean;
 }
 
-export const useModGuests = create<ModGuestsState>(() => ({ byBlock: null }));
+export const useModGuests = create<ModGuestsState>(() => ({ byBlock: null, ownModels: false }));
 
 /** The guests block `block` can hold now ([] when unknown). */
 export const guestsOf = (block: number): readonly ModGuest[] => useModGuests.getState().byBlock?.[block] ?? [];

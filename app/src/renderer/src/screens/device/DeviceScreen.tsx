@@ -13,6 +13,7 @@ import { DiagnosticsPanel, copyReport, useChecks } from "./DiagnosticsPanel";
 import { Gp200CatalogPanel } from "./Gp200CatalogPanel";
 import { GlobalEqPanel } from "./GlobalEqPanel";
 import { connectionView } from "./guidance";
+import { ModSettingsPanel } from "./ModSettingsPanel";
 import { PedalSettings, RawRecords } from "./PedalSettings";
 import { SettingsView } from "./SettingsView";
 import { useAppSettings } from "./settings-store";
@@ -77,6 +78,7 @@ function DevicePage() {
       <ConnectionHeader view={view} onShowFix={showFix} />
       <div className="flex flex-col gap-4 px-7 pt-[26px] pb-7">
         <PedalSettings offline={view.offline} />
+        <ModSettingsPanel offline={view.offline} />
         <Gp180Inspection />
         <GlobalEqPanel offline={view.offline} />
         <RawRecords />

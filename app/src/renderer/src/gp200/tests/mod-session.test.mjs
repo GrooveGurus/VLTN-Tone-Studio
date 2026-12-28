@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MockGp200 } from "../lib/mock-device.mjs";
-import { NOTIFY, encodeSceneRecord, encodeSettingsRecord, floatToBits } from "../lib/mod-service.mjs";
+import { MockGp200, PRISM_LT_MOD, PRISM_MOD } from "../lib/mock-device.mjs";
+import { NOTIFY, defaultSettings, encodeSceneRecord, encodeSettingsRecord, floatToBits } from "../lib/mod-service.mjs";
 import { fromHex } from "../lib/protocol.mjs";
 import { Gp200Session } from "../lib/session.mjs";
 import { MOD_VECTORS as V } from "./mod-service-vectors.mjs";
@@ -103,10 +103,42 @@ test("mod settings and guests", async () => {
   const guests = { 7: [{ fxid: 0x08000001, fromBlock: 8, fromPos: 1, sliceKb: 1379 }] };
   const { s } = await setup({ mod: { guests, settings: encodeSettingsRecord({ tapTempo: "preset" }) } });
   await s.modHello();
-  assert.deepEqual(await s.readModSettings(), { tapTempo: "preset", stored: true });
+  assert.deepEqual(await s.readModSettings(), { ...defaultSettings(), stored: true });
   await s.writeModSettings({ tapTempo: "global" }, { confirm: true });
-  assert.deepEqual(await s.readModSettings(), { tapTempo: "global", stored: true });
+  assert.deepEqual(await s.readModSettings(), { ...defaultSettings(), tapTempo: "global", stored: true });
+  // a mod without a setting drops it: the write says so instead of pretending
+  await assert.rejects(s.writeModSettings({ balance: 3 }, { confirm: true }), /didn't keep balance/);
   assert.deepEqual(await s.modGuests("MOD"), guests[7]);
   assert.deepEqual(await s.modGuests("AMP"), []);
+  await s.close();
+});
+
+test("GP-Snap 1.1 settings: one change keeps the others, and a Disabled left by an older mod doesn't block them", async () => {
+  const { s } = await setup({ mod: { ...PRISM_MOD, settings: encodeSettingsRecord({ tapTempo: "disabled", holdTime: 1 }) } });
+  await s.modHello();
+  assert.equal((await s.readModSettings()).tapTempo, "preset"); // as the pedal takes it
+  await s.writeModSettings({ balance: -4 }, { confirm: true });
+  const now = await s.writeModSettings({ sceneFs: "pedal", tuner: "boxes" }, { confirm: true });
+  assert.deepEqual(now, { tapTempo: "preset", sceneFs: "pedal", holdTime: 1, tuner: "boxes", balance: -4, stored: true });
+  await s.close();
+});
+
+test("GP-Snap LT: the tuner starts on Matrix from 0.4 on, on Boxes before", async () => {
+  for (const [version, tuner] of [["0.4.0", "matrix"], ["0.3.0", "boxes"]]) {
+    const { s } = await setup({ type: "gp200lt", mod: { ...PRISM_LT_MOD, version } });
+    await s.modHello();
+    assert.equal((await s.readModSettings()).tuner, tuner);
+    assert.equal((await s.writeModSettings({ tuner: "boxes" }, { confirm: true })).tuner, "boxes");
+    assert.equal((await s.writeModSettings({ tuner: "matrix" }, { confirm: true })).tuner, "matrix");
+    await s.close();
+  }
+});
+
+test("a preset with momentary CTRLs and no scenes keeps its record", async () => {
+  const { dev, s } = await setup({ mod: PRISM_MOD });
+  await s.modHello();
+  await s.writeScenes(0, { scenes: [], momentary: 0b0010 }, { confirm: true });
+  assert.ok(dev.modScenes(0));
+  assert.equal((await s.readScenes(0)).record.momentary, 0b0010);
   await s.close();
 });

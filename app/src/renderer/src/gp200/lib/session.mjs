@@ -51,6 +51,8 @@ import {
   encodeWriteChunk,
   statusText,
   withModService,
+  defaultSettings,
+  modCaps,
 } from "./mod-service.mjs";
 
 /** Longest SnapTone / User IR name a rename writes: the 16-byte field keeps a terminating NUL. */
@@ -845,9 +847,9 @@ export class Gp200Session extends EventTarget {
   }
 
   /**
-   * Write the scene record of `slot` (bytes, or { scenes, pre2 } encoded with the slot's record number) and read it
+   * Write the scene record of `slot` (bytes, or { scenes, pre2, momentary, sweeps } encoded with the slot's record number) and read it
    * back. Writing the active preset sends the pedal back to its base; the new scenes apply on the next scene change.
-   * A record without scenes and without PRE 2 deletes it.
+   * A record without scenes, PRE 2 and momentary CTRLs deletes it.
    */
   writeScenes(slot, data, { confirm, verify = true } = {}) {
     this.#guard(confirm, "writeScenes");
@@ -857,7 +859,7 @@ export class Gp200Session extends EventTarget {
       let bytes = data instanceof Uint8Array ? data : null;
       if (!bytes) {
         const { owner } = await this.#readRecordNow(slot, `scenes of ${slotLabel(slot)}`);
-        bytes = encodeSceneRecord({ owner, scenes: data.scenes, pre2: data.pre2 ?? null });
+        bytes = encodeSceneRecord({ owner, scenes: data.scenes, pre2: data.pre2 ?? null, momentary: data.momentary ?? 0, sweeps: data.sweeps ?? null });
       }
       if (bytes.length < 16 || bytes.length > SCENE_RECORD_MAX) throw new Gp200Error("length", `scene record of ${bytes.length} B`);
       let sent;
@@ -873,7 +875,7 @@ export class Gp200Session extends EventTarget {
       }
       if (verify) {
         const back = await this.#readRecordNow(slot, `verify scenes of ${slotLabel(slot)}`);
-        const empty = sent.scenes.every((x) => !x) && !sent.pre2;
+        const empty = sent.scenes.every((x) => !x) && !sent.pre2 && !sent.momentary;
         const same = empty ? back.bytes === null : back.bytes && back.bytes.length === bytes.length && back.bytes.every((b, i) => b === bytes[i]);
         if (!same) throw new Gp200Error("verify", `${what}: the pedal reads back something else`);
       }
@@ -891,21 +893,40 @@ export class Gp200Session extends EventTarget {
     });
   }
 
-  /** The mod's global settings: { tapTempo: "preset" | "global", stored: boolean } (factory values when not stored). */
-  readModSettings() {
-    this.#needMod("SETTINGS_READ");
-    return this.exclusive(async () => {
-      const c = decodeRecordChunk((await this.#modQueryNow(MOD_OP.SETTINGS_READ, { what: "mod settings" })).payload);
-      return c.size ? { ...decodeSettingsRecord(c.bytes.subarray(0, c.size)), stored: true } : { tapTempo: "preset", stored: false };
-    });
+  async #settingsRecordNow() {
+    const c = decodeRecordChunk((await this.#modQueryNow(MOD_OP.SETTINGS_READ, { what: "mod settings" })).payload);
+    return c.size ? c.bytes.slice(0, c.size) : null;
   }
 
+  /** Settings record -> settings. "disabled" left by an older mod is "preset" to one without it, as the pedal takes it. */
+  #settingsOf(bytes) {
+    const caps = modCaps(this.#mod, this.device);
+    const s = bytes ? decodeSettingsRecord(bytes, caps) : defaultSettings(caps);
+    if (s.tapTempo === "disabled" && !caps.tapDisabled) s.tapTempo = "preset";
+    return { ...s, stored: bytes !== null };
+  }
+
+  /** The mod's global settings (decodeSettingsRecord) plus `stored`: false when the pedal has none (factory values). */
+  readModSettings() {
+    this.#needMod("SETTINGS_READ");
+    return this.exclusive(async () => this.#settingsOf(await this.#settingsRecordNow()));
+  }
+
+  /**
+   * Change some of the mod's settings: the record on the pedal with `settings` in it, read back. Throws "verify" when
+   * the pedal didn't keep one (a mod version without it). Resolves with what the pedal holds.
+   */
   writeModSettings(settings, { confirm } = {}) {
     this.#guard(confirm, "writeModSettings");
     this.#needMod("SETTINGS_WRITE");
     return this.exclusive(async () => {
-      const rec = encodeSettingsRecord(settings);
+      const base = await this.#settingsRecordNow();
+      const rec = encodeSettingsRecord({ tapTempo: this.#settingsOf(base).tapTempo, ...settings }, base);
       await this.#modQueryNow(MOD_OP.SETTINGS_WRITE, { payload: encodeWriteChunk(rec.length, rec), what: "write mod settings" });
+      const now = this.#settingsOf(await this.#settingsRecordNow());
+      const lost = Object.keys(settings).filter((k) => now[k] !== settings[k]);
+      if (lost.length) throw new Gp200Error("verify", `write mod settings: the pedal didn't keep ${lost.join(", ")}`);
+      return now;
     });
   }
 

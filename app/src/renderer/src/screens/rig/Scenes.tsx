@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowDownToLineIcon, ChevronDownIcon, Layers2Icon, PencilIcon, PlayIcon, SaveIcon, Trash2Icon, Undo2Icon } from "lucide-react";
+import { ArrowDownToLineIcon, ChevronDownIcon, Layers2Icon, PencilIcon, PlayIcon, SaveIcon, TimerIcon, Trash2Icon, Undo2Icon } from "lucide-react";
 import { describeError, notifyError, notifySuccess, showToast } from "@/app/notify";
 import { PedalNotice } from "@/components/pedal/PedalNotice";
+import { backUpSlot } from "@/components/write/write-helpers";
 import { modErrorNotice, type PedalNoticeSpec } from "@/state/pedal-notices";
 import {
   AlertDialog,
@@ -26,9 +27,9 @@ import { cn } from "@/lib/utils";
 import { defaultSceneName, type Scene } from "@/gp200/lib/mod-service.mjs";
 import { useDevice, usePedalName } from "@/state/device";
 import type { PresetState } from "@/state/device-types";
-import { useScenes } from "@/state/scenes";
+import { liveExtras, useScenes } from "@/state/scenes";
 import { useCommand } from "@/state/ui";
-import { SCENE_COLORS, SCENE_CTRL_SWITCHES, SCENE_LETTERS, ctrlLabel, sceneIsEmpty, sceneName, sceneNameError, sceneRows, scenesOf, type CapturedScene } from "@/state/scenes-model";
+import { SCENE_COLORS, SCENE_LETTERS, ctrlExtras, ctrlLabel, sceneCtrlSwitches, sceneIsEmpty, sceneName, sceneNameError, sceneRows, scenesOf, type CtrlExtras, type SceneSavePlan } from "@/state/scenes-model";
 import type { ChangeRow } from "@/state/unsaved-diff";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -41,8 +42,15 @@ const FILLED = "bg-[var(--scene)] text-lamp-ink";
 const OUTLINED = "bg-[color-mix(in_srgb,var(--scene)_14%,transparent)] text-[var(--scene)] shadow-[inset_0_0_0_1.5px_var(--scene)]";
 const EMPTY = "text-silkscreen-4 shadow-[inset_0_0_0_1px_var(--seam-strong)]";
 
+/** "DLY Analog, RVB Room": what `p` has in `blocks`. */
+const effectNames = (p: PresetState, blocks: readonly number[]) => blocks.map((b) => `${p.blocks[b].code} ${p.blocks[b].model?.name ?? ""}`.trim()).join(", ");
+
 /** After a scene save: what was stored, and what stayed out of it. */
-function notifySceneSaved(k: number, { dropped, scene }: CapturedScene) {
+function notifySceneSaved(k: number, { dropped, scene, everywhere, base }: SceneSavePlan) {
+  if (everywhere.length && !dropped.length) {
+    const effects = effectNames(base, everywhere);
+    return notifySuccess(t`Effect changed in all scenes`, sceneIsEmpty(scene) ? t`${effects}. Scene ${letter(k)} now sounds like the preset, so the pedal keeps no scene there.` : t`${effects}. Saved scene ${letter(k)} · ${scene.name}.`);
+  }
   if (sceneIsEmpty(scene)) return notifySuccess(t`Scene ${letter(k)} is empty`, t`The Rig played the saved preset as it is, so the pedal keeps no scene there.`);
   const body = t`It stays on the Rig; on the pedal it plays when you select ${letter(k)}.`;
   if (dropped.length) showToast({ tone: "info", sticky: true, title: t`Saved scene ${letter(k)} · ${scene.name} without some changes`, body: t`A scene can't hold: ${dropped.join(", ")}. ${body}` });
@@ -173,6 +181,7 @@ export function ScenesControl({ preset, disabled }: { preset: PresetState; disab
                   k={k}
                   scene={scene}
                   base={base}
+                  baseExtras={ctrlExtras(current.record)}
                   editing={editing === k}
                   playing={!!pedalState?.sceneMode && pedalState.activeScene === k}
                   readOnly={readOnly}
@@ -230,6 +239,7 @@ interface CardProps {
   k: number;
   scene: Scene | null;
   base: PresetState;
+  baseExtras: CtrlExtras;
   editing: boolean;
   playing: boolean;
   readOnly: boolean;
@@ -239,9 +249,9 @@ interface CardProps {
   onDelete(): void;
 }
 
-function SceneCard({ k, scene, base, editing, playing, readOnly, canSave, onEdit, onSave, onDelete }: CardProps) {
+function SceneCard({ k, scene, base, baseExtras, editing, playing, readOnly, canSave, onEdit, onSave, onDelete }: CardProps) {
   const [renaming, setRenaming] = useState(false);
-  const rows = scene ? sceneRows(base, scene) : [];
+  const rows = scene ? sceneRows(base, scene, baseExtras) : [];
   return (
     <section
       aria-label={t`Scene ${letter(k)}`}
@@ -390,8 +400,9 @@ const LED = { on: "#ffc400", off: "#ff1f4b", tap: "#2a72ee" } as const;
 
 /**
  * Under the Rig header while the pedal is in scene mode (or a scene is edited here): the footswitches as on the pedal.
- * Top row: BANK−, BANK+, CTRL 1 and TAP are CTRL 1-4 of the scene (TAP only with Tap Tempo Disabled), lit yellow when
- * on and red when off. Bottom row: scenes A-D; click one to play it on the Rig and edit it, click it again for the base
+ * Top row: BANK−, BANK+, CTRL 1 and TAP are CTRL 1-4 of the scene, lit yellow when on and red when off. Up to GP-Snap 1.0
+ * and on the LT before 0.4, TAP is CTRL 4 only with Tap Tempo Disabled; with Prism the pedal always shows the four, whatever
+ * footswitch (or MIDI) plays them. While a scene is edited, a CTRL can be made momentary (GP-Snap 1.1). Bottom row: scenes A-D; click one to play it on the Rig and edit it, click it again for the base
  * (the pedal's fifth scene). On the right: what the edits go into and Back to the base (Save is the header's button).
  */
 export function SceneFootswitches({ preset, disabled }: { preset: PresetState; disabled: boolean }) {
@@ -400,7 +411,9 @@ export function SceneFootswitches({ preset, disabled }: { preset: PresetState; d
   const pedalState = useScenes((s) => s.pedal);
   const writing = useScenes((s) => s.writing);
   const ctrlOn = useScenes((s) => s.ctrlOn);
-  const tapTempo = useScenes((s) => s.tapTempo);
+  const settings = useScenes((s) => s.settings);
+  const momentary = useScenes((s) => s.momentary);
+  const caps = useDevice((s) => s.mod?.caps);
   const canWrite = useDevice((s) => s.features.includes("modScenesWrite"));
   const unsaved = useDevice((s) => s.unsavedChanges);
   const busy = useDevice((s) => s.busy);
@@ -418,6 +431,9 @@ export function SceneFootswitches({ preset, disabled }: { preset: PresetState; d
   const selected = editing ?? (pedalState?.sceneMode ? pedalState.activeScene : null);
   const scene = editing === null ? null : scenes[editing];
 
+  const extras = liveExtras({ current: ready ? current : null, editing, momentary });
+  const layout = settings?.sceneFs !== "pedal"; // else each footswitch follows its GLOBAL function, unknown here
+
   const pick = (k: number) => {
     if (selected === k) return void leaveScene(); // the scene that plays again: the base, like the pedal
     // Unsaved edits of the base would turn into the scene's: ask first (not when another scene is being edited).
@@ -432,10 +448,13 @@ export function SceneFootswitches({ preset, disabled }: { preset: PresetState; d
       className="mx-7 mb-2 flex items-center gap-6 rounded-lg px-4 py-2.5 shadow-[inset_0_0_0_1px_var(--seam-strong)] max-[1320px]:gap-4 [@media(max-height:820px)]:py-1.5"
     >
       <div className="grid min-w-0 flex-1 grid-cols-4 gap-x-4 gap-y-1.5">
-        {SCENE_CTRL_SWITCHES.map((sw, n) => {
-          const tap = n === 3 && tapTempo !== "disabled";
-          const label = tap ? null : ctrlLabel(preset, n);
+        {sceneCtrlSwitches(preset.device).map((sw, n) => {
+          const tap = n === 3 && caps?.tapDisabled !== false && settings?.tapTempo !== "disabled";
+          const label = tap ? null : ctrlLabel(preset, n, ((extras.pre2 >> n) & 1) === 1);
           const on = !!ctrlOn[n];
+          const isMomentary = ((extras.momentary >> n) & 1) === 1;
+          // The footswitch of CTRL 3 (CTRL 1 on the pedal) waits for the double tap of scene mode: it can't be momentary.
+          const canBeMomentary = !tap && !!caps?.gestures && !(layout && n === 2);
           return tap ? (
             <Footswitch
               key={sw}
@@ -447,17 +466,37 @@ export function SceneFootswitches({ preset, disabled }: { preset: PresetState; d
               title={t`TAP taps the tempo. It becomes CTRL 4 when the mod's Tap Tempo is set to Disabled (GLOBAL › Footswitch on the ${pedal}).`}
             />
           ) : (
-            <Footswitch
-              key={sw}
-              caption={`${sw} · CTRL ${n + 1}`}
-              label={label ?? t`No blocks`}
-              color={label ? (on ? LED.on : LED.off) : undefined}
-              lit={label ? "full" : "off"}
-              pressed={on}
-              disabled={disabled || !label}
-              title={label ? t`CTRL ${n + 1} on ${sw}: ${on ? t`on` : t`off`}. Click to switch its blocks, like the footswitch.` : t`CTRL ${n + 1} has no blocks in this scene (CTRL Settings).`}
-              onClick={() => useScenes.getState().toggleCtrl(n)}
-            />
+            <div key={sw} className="flex min-w-0 items-center gap-1">
+              <Footswitch
+                caption={layout && (n < 3 || caps?.tapDisabled !== false) ? `${sw} · CTRL ${n + 1}` : `CTRL ${n + 1}`}
+                label={label ?? t`No blocks`}
+                color={label ? (on ? LED.on : LED.off) : undefined}
+                lit={label ? "full" : "off"}
+                pressed={on}
+                disabled={disabled || !label}
+                title={label ? t`CTRL ${n + 1}: ${on ? t`on` : t`off`}. Click to switch its blocks, like the footswitch.` : t`CTRL ${n + 1} has no blocks in this scene (CTRL Settings).`}
+                onClick={() => useScenes.getState().toggleCtrl(n)}
+              />
+              {editing !== null && canBeMomentary && label && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="icon-sm"
+                      variant={isMomentary ? "secondary" : "ghost"}
+                      aria-label={t`CTRL ${n + 1} momentary`}
+                      aria-pressed={isMomentary}
+                      disabled={readOnly}
+                      onClick={() => useScenes.getState().toggleMomentary(n)}
+                    >
+                      <TimerIcon aria-hidden />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-[320px] text-pretty">
+                    {isMomentary ? t`Momentary: CTRL ${n + 1} switches its blocks only while you hold the footswitch. Save the scene to keep it.` : t`Make CTRL ${n + 1} momentary: its blocks switch only while you hold the footswitch.`}
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
           );
         })}
         {SCENE_LETTERS.map((l, k) => {
@@ -817,8 +856,8 @@ function suggestedName(scenes: (Scene | null)[], k: number, editing: number | nu
 
 /**
  * The scene write confirmation, laid out like the preset's (ConfirmWriteDialog): what goes in, named here, what scene
- * `target` holds now, and what a scene can't hold; errors stay in place with Retry. Scenes have no backup step: the
- * preset itself is not written.
+ * `target` holds now, and what a scene can't hold; errors stay in place with Retry. The preset is written (and
+ * backed up first) only when an effect changes in every scene, which the dialog says before the save.
  */
 function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; target: number | null; onClose(): void }) {
   const current = useScenes((s) => s.current);
@@ -828,10 +867,11 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
   const base = useDevice((s) => s.saved);
   const pedal = usePedalName();
   const [name, setName] = useState("");
+  const baseExtras = ctrlExtras(current?.slot === preset.slot ? current.record : null);
   /** Why the last try failed (shown as the pedal's notice), or null */
   const [error, setError] = useState<unknown>(null);
   const device = useDevice((s) => s.device);
-  const [preview, setPreview] = useState<CapturedScene | null>(null);
+  const [preview, setPreview] = useState<SceneSavePlan | null>(null);
   const [running, setRunning] = useState(false);
   const open = target !== null;
   const k = target ?? 0;
@@ -855,7 +895,9 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
 
   const problem = sceneNameError(name);
   const empty = preview !== null && sceneIsEmpty(preview.scene);
-  const changes = preview && base ? sceneRows(base, preview.scene).length : 0;
+  const changes = preview ? sceneRows(preview.base, preview.scene, baseExtras).length : 0;
+  const everywhere = preview?.everywhere ?? [];
+  const asked = preview?.asked ?? [];
   const sourceLetter = letter(editing ?? k);
   const from = editing === null ? t`the base` : t`scene ${sourceLetter}`;
 
@@ -864,12 +906,18 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
     setError(null);
     setRunning(true);
     try {
-      const captured = await useScenes.getState().save(k, name);
+      if (everywhere.length) await backUpSlot(preset.slot);
+      const captured = await useScenes.getState().save(k, name, everywhere);
       onClose();
       notifySceneSaved(k, captured);
     } catch (e) {
       setError(e ?? new Error("Unknown error"));
       setRunning(false);
+      try {
+        setPreview(useScenes.getState().capture(k)); // what a retry saves now
+      } catch {
+        // disconnected or still being read: the error above says so
+      }
     }
   };
 
@@ -926,7 +974,7 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
               {replacing ? (
                 <>
                   <span className="font-semibold">{replacing.name}</span>
-                  {base && <span className="text-silkscreen-3">, {sceneRows(base, replacing).length === 1 ? t`1 change` : t`${sceneRows(base, replacing).length} changes`}</span>}
+                  {base && <span className="text-silkscreen-3">, {sceneRows(base, replacing, baseExtras).length === 1 ? t`1 change` : t`${sceneRows(base, replacing, baseExtras).length} changes`}</span>}
                 </>
               ) : (
                 t`Empty, nothing is replaced`
@@ -935,7 +983,29 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
           </dl>
         </form>
 
-        {empty && (
+        {preview && everywhere.length > 0 && (
+          <div className="flex flex-col gap-1.5 text-sm text-pretty text-silkscreen-2">
+            {asked.length > 0 && (
+              <p>
+                <b className="font-semibold text-silkscreen">{t`Block in use: ${effectNames(preview.base, asked)}`}</b>{" "}
+                <Trans>changes in the preset and in every scene, so their sound changes too.</Trans>
+              </p>
+            )}
+            {everywhere.length > asked.length && (
+              <p>
+                <b className="font-semibold text-silkscreen">{effectNames(preview.base, everywhere.filter((b) => !asked.includes(b)))}</b>{" "}
+                <Trans>goes to the preset too. Nothing else uses the block, so no other sound changes.</Trans>
+              </p>
+            )}
+            {preview.suggestion && (
+              <p>{t`To change only this scene, cancel and add ${preview.suggestion.effect} to ${preset.blocks[preview.suggestion.block].code}, which is free.`}</p>
+            )}
+            <p className="text-silkscreen-3">
+              <Trans>The preset is backed up to Replaced presets first.</Trans>
+            </p>
+          </div>
+        )}
+        {empty && everywhere.length === 0 && (
           <p className="text-sm text-pretty text-silkscreen-2">
             <Trans>The Rig plays the saved preset as it is, so there is nothing to keep</Trans>{replacing ? t`: saving removes scene ${letter(k)} from the ${pedal}` : t` and scene ${letter(k)} stays empty`}.
           </p>
@@ -960,11 +1030,11 @@ function SaveSceneDialog({ preset, target, onClose }: { preset: PresetState; tar
               <Button
                 type="submit"
                 form="save-scene"
-                variant={replacing ? "destructive" : "default"}
+                variant={replacing || asked.length ? "destructive" : "default"}
                 disabled={!connected || !preview || !!problem || writing}
               >
                 <ArrowDownToLineIcon data-icon="inline-start" />
-                {error != null && preview ? t`Retry` : t`Save scene ${letter(k)}`}
+                {error != null && preview ? t`Retry` : asked.length ? t`Change in all and save` : t`Save scene ${letter(k)}`}
               </Button>
             </>
           )}

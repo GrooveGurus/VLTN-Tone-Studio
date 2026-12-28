@@ -29,3 +29,20 @@ What Tone Studio does on each pedal. The short list is in the [README](../README
 ¹ **GP-200 knobs come from the built-in [effect list](../README.md#the-gp-200-family)**, or from Valeton's editor if you import its list.<br>
 ² **The Global EQ write** is known only from Valeton's GP-200 editor, so it's behind *Settings › Experimental pedal commands*.<br>
 ³ **Some GP-50 commands sit behind Settings › Experimental pedal commands**: live footswitch, order and tempo changes, expression pedal settings, reading a slot without selecting it, and the pedal's own delete, copy and move. With the switch off, footswitches, order and tempo reach the pedal when you save. The simulator always has them.
+
+## GP-Snap (the GrooveGurus mod)
+
+GP-Snap is unofficial firmware for the GP-200 and the GP-200LT. When the connected pedal runs it, Tone Studio adds:
+
+- **Scenes** on the Rig: play, edit, name, save and delete the four scenes of each preset. On GP-Snap 1.1 (Prism) and GP-Snap LT 0.1.7 or newer, the clock button beside a CTRL makes it momentary in the scene you edit: its blocks switch only while you hold the footswitch. CTRL 3 can't be momentary with the GP-Snap footswitch layout, as on the pedal. The parameter a momentary CTRL moves while you hold it (Param, Value and Time) shows among the scene's changes and is kept.
+- **Another effect in a scene**, by the pedal's rule. PRE, AMP and CAB can have their own in a scene, the same one in every scene that has one. In the other blocks, and for SnapTones, the effect changes in the preset and in every scene when you save. If the preset or another scene uses the block, the save says so first and, when a free block takes the effect, suggests it. The preset is backed up to *Replaced presets* before it is written. An effect in a block that is off in this scene and used elsewhere stays out.
+- **Effects of other blocks** at the end of a block's model list, WAH included from GP-Snap 1.1 and GP-Snap LT 0.2 on, and the mod's own Cloud reverb. On a pedal without the mod, a preset that uses one of them doesn't load that effect.
+- **The mod's settings** on *Device*: tap tempo, and on the newer versions scene footswitches, hold time, tuner style and output balance.
+
+What stays on the pedal:
+
+- Param, Value and Time of a momentary CTRL are chosen on the pedal (*Patch Settings › CTRL*).
+- The Global EQ presets, the display and the language are set on the pedal.
+- An early 1.1 alpha doesn't have every setting and can't say so. Tone Studio reads each change back and tells you when the pedal didn't keep it.
+
+This was tested on the simulators (`?mock=gp200prism` and `?mock=gp200ltprism`), not yet on a pedal running Prism.
