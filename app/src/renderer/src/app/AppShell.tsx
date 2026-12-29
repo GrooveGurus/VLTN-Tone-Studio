@@ -68,7 +68,7 @@ export function AppShell() {
 
 /**
  * Launch parameters (demo builds, screenshots, E2E): `?mock=<device key>` connects that simulated model (`gp5`, `gp50`,
- * `gp200`, `gp200lt`, `gp200jr`), `?mock=gp200mod` a simulated GP-200 running the GrooveGurus mod, `?mock=gp200prism` one running GP-Snap 1.1, `?mock=gp200ltprism` a GP-200LT running GP-Snap LT 0.4, a bare `?mock` the
+ * `gp200`, `gp200lt`, `gp200jr`), `?mock=gp200mod` a simulated GP-200 running the GrooveGurus mod, `?mock=gp200prism` one running GP-Snap 1.1, `?mock=gp200ltprism` a GP-200LT running GP-Snap LT 0.5, a bare `?mock` the
  * simulated GP-5 with the bundled 100-slot backup;
  * `?screen=library` (and `&param=`) opens a screen. The desktop app connects to the
  * real pedal on launch; failures stay in the device store's error state (chip and Device screen show it).

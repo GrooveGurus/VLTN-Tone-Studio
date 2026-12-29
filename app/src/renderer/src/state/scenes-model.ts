@@ -1,7 +1,7 @@
 // Scenes of the GrooveGurus mod (gp-200-re RFC-0012, RFC-0016, RFC-0021, RFC-0034): a scene is the saved preset (the
 // base) plus differences. These functions mirror the firmware's `captura` (live sound -> scene) and `compoe` (base + scene -> what
 // plays) in mods/gp-snap/src/cenas.c, so the app builds the same scene the pedal would save with PARA.
-import { CTRL_MOMENTARY, CTRL_PRE2, SCENE_COUNT, SCENE_CTRLS, SCENE_NAME, bitsToFloat, defaultSceneName, floatToBits, sweepEffect, type CtrlSweep, type Scene, type SceneRecord } from "@/gp200/lib/mod-service.mjs";
+import { CTRL_MOMENTARY, CTRL_PRE2, SCENE_COUNT, SCENE_CTRLS, SCENE_NAME, bitsToFloat, defaultSceneName, floatToBits, sweepCurve, sweepIsOn, type CtrlSweep, type Scene, type SceneRecord } from "@/gp200/lib/mod-service.mjs";
 import type { DeviceKey } from "@shared/devices";
 import type { PresetEdits, PresetState } from "./device-types";
 import { guestsOf } from "@/gp200/app/guest-store";
@@ -129,17 +129,19 @@ export function ctrlLabel(p: PresetState, n: number, pre2 = false): string | nul
 /** The parameter a held CTRL moves (" · Gain to 80 in 1.5 s"), or "" when the pedal doesn't move it: off, or chosen on another effect. */
 function sweepText(p: PresetState, s: CtrlSweep | null): string {
   const b = s ? p.blocks[s.block] : undefined;
-  if (!s || !s.time || !b || sweepEffect(b.fxid) !== s.effect) return "";
+  if (!s || !s.time || !b || !sweepIsOn(s.effect, b.fxid)) return "";
   const info = b.model?.params.find((x) => x.index === s.slot);
   const name = info?.name ?? `#${s.slot + 1}`;
   const value = formatParamValue(info, bitsToFloat(s.bits));
-  return t` · ${b.code} ${name} to ${value} in ${s.time / 10} s`;
+  const curve = sweepCurve(s.effect);
+  return t` · ${b.code} ${name} to ${value} in ${s.time / 10} s` + (curve === "slow" ? t` (slow curve)` : curve === "fast" ? t` (fast curve)` : "");
 }
 
 /** What a stored CTRL switches ("DST + PRE 2 · momentary · DST Gain to 80 in 1.5 s"), or "None". */
 function ctrlText(p: PresetState, mask: number, sweep: CtrlSweep | null): string {
   const names = [...blockMaskOf(mask).map((i) => p.blocks[i]?.code ?? `#${i}`), ...(mask & CTRL_PRE2 ? ["PRE 2"] : [])];
-  return (names.join(" + ") || t`None`) + (mask & CTRL_MOMENTARY ? t` · momentary` + sweepText(p, sweep) : "");
+  // With more than one block (the PRE 2 counts) the CTRL only switches them; the pedal keeps the choice for later.
+  return (names.join(" + ") || t`None`) + (mask & CTRL_MOMENTARY ? t` · momentary` + (names.length === 1 ? sweepText(p, sweep) : "") : "");
 }
 
 /** What a scene changes from the base, as rows of the unsaved-changes table (Block, Parameter, Base, Scene). */

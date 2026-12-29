@@ -82,7 +82,7 @@ describe("Gp200Driver sync", () => {
   it("a pedal running the GrooveGurus mod answers HELLO: firmware label and mod features", async () => {
     const d = await simulate("gp200", { mod: true });
     const snap = await d.sync();
-    expect(snap.mod).toEqual({ label: "GrooveGurus C0.8.4", name: "cenas", letter: "C", version: "0.8.4", base: "V182", sceneRecords: { used: 0, free: 42, total: 42 }, caps: { gestures: false, suite: false, tapDisabled: true, boxesDefault: false } });
+    expect(snap.mod).toEqual({ label: "GrooveGurus C0.8.4", name: "cenas", letter: "C", version: "0.8.4", base: "V182", sceneRecords: { used: 0, free: 42, total: 42 }, caps: { gestures: false, suite: false, midiFs: false, tapDisabled: true, boxesDefault: false } });
     expect(d.features).toEqual(expect.arrayContaining(["modScenes", "modSettings", "modGuests", "globalEq"]));
   });
 

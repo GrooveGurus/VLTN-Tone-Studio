@@ -18,7 +18,10 @@ import {
   encodeSettingsRecord,
   floatToBits,
   modCaps,
+  PRE2_FIRST,
+  sweepCurve,
   sweepEffect,
+  sweepIsOn,
   SceneRecordError,
   withModService,
 } from "../lib/mod-service.mjs";
@@ -160,6 +163,26 @@ test("format 7 records (the parameter a momentary CTRL moves) match the referenc
   assert.throws(() => encodeSceneRecord({ owner: 9, momentary: 1, sweeps: [{ ...recs[0].sweeps[0], time: 101 }] }), SceneRecordError);
 });
 
+test("format 8 records (the place of the PRE 2) match the reference serializer", () => {
+  const recs = V.records8.map((h) => {
+    const rec = decodeSceneRecord(hex(h));
+    assert.deepEqual(encodeSceneRecord(rec), hex(h));
+    assert.equal(rec.format, 8);
+    return rec;
+  });
+  assert.deepEqual(recs.map((r) => [r.pre2.enabled, r.pre2.after, r.pre2.ctrl]), [[true, 8, 0], [false, PRE2_FIRST, 2]]);
+  const { effect } = recs[1].sweeps[0];
+  assert.deepEqual([sweepCurve(effect), sweepIsOn(effect, 0x03000000), sweepIsOn(effect, 0x03000001)], ["slow", true, false]);
+  assert.deepEqual([0x8300, 0xc300, 0xe300].map(sweepCurve), ["linear", "fast", "linear"]);
+  // back after the PRE, the record goes back to a lower format
+  assert.equal(decodeSceneRecord(encodeSceneRecord({ ...recs[0], pre2: { ...recs[0].pre2, after: 0 } })).format, 3);
+  assert.throws(() => encodeSceneRecord({ owner: 9, pre2: { ...recs[0].pre2, after: 12 } }), SceneRecordError);
+  // the place in a record that says format 7 is not one the pedal takes
+  const old = hex(V.records8[0]);
+  old[4] = 7;
+  assert.throws(() => decodeSceneRecord(old), /unknown PRE 2 flags/);
+});
+
 test("settings record", () => {
   const b = encodeSettingsRecord({ tapTempo: "global" });
   assert.equal(b.length, 20);
@@ -173,6 +196,12 @@ test("settings record", () => {
   assert.deepEqual(decodeSettingsRecord(rec), all);
   // one change leaves the others
   assert.deepEqual(decodeSettingsRecord(encodeSettingsRecord({ tapTempo: "global" }, rec)), { ...all, tapTempo: "global" });
+  // CTRL + MIDI (LT 0.5) goes with the Pedal bit, and leaves with it
+  const midi = encodeSettingsRecord({ sceneFs: "midi" }, rec);
+  assert.deepEqual([midi[17], decodeSettingsRecord(midi)], [1 | 4 | 8, { ...all, sceneFs: "midi" }]);
+  assert.equal(decodeSettingsRecord(encodeSettingsRecord({ balance: 2 }, midi)).sceneFs, "midi");
+  assert.equal(encodeSettingsRecord({ sceneFs: "pedal" }, midi)[17], 1 | 4);
+  assert.equal(encodeSettingsRecord({ sceneFs: "gpsnap" }, midi)[17], 4);
   assert.throws(() => encodeSettingsRecord({ balance: 21 }), RangeError);
   assert.throws(() => encodeSettingsRecord({ holdTime: 2 }), RangeError);
 });
@@ -189,9 +218,10 @@ test("the GP-200LT's settings record keeps its MIDI CCs, and its tuner starts on
 
 test("what each version of the mod can do", () => {
   const caps = (version, device = "gp200") => modCaps({ version }, device);
-  assert.deepEqual(caps("1.0.3"), { gestures: false, suite: false, tapDisabled: true, boxesDefault: false });
-  assert.deepEqual(caps("1.1.0"), { gestures: true, suite: true, tapDisabled: false, boxesDefault: false });
-  assert.deepEqual(caps("0.1.7", "gp200lt"), { gestures: true, suite: false, tapDisabled: true, boxesDefault: true });
-  assert.deepEqual(caps("0.3.0", "gp200lt"), { gestures: true, suite: true, tapDisabled: true, boxesDefault: true });
+  assert.deepEqual(caps("1.0.3"), { gestures: false, suite: false, midiFs: false, tapDisabled: true, boxesDefault: false });
+  assert.deepEqual(caps("1.1.0"), { gestures: true, suite: true, midiFs: false, tapDisabled: false, boxesDefault: false });
+  assert.deepEqual(caps("0.1.7", "gp200lt"), { gestures: true, suite: false, midiFs: false, tapDisabled: true, boxesDefault: true });
+  assert.deepEqual(caps("0.3.0", "gp200lt"), { gestures: true, suite: true, midiFs: false, tapDisabled: true, boxesDefault: true });
   assert.deepEqual(caps("0.4.0", "gp200lt"), caps("1.1.0"));
+  assert.deepEqual(caps("0.5.0", "gp200lt"), { ...caps("1.1.0"), midiFs: true });
 });
