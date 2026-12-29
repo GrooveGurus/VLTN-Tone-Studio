@@ -67,10 +67,10 @@ const MOD_INDICES = 42; // record-store indices 258-299
 /** The mod's guest list per destination block, as cenas 0.8.x answers GUESTS. */
 const guestRows = (rows) => rows.map(([fxid, fromBlock, fromPos, sliceKb]) => ({ fxid, fromBlock, fromPos, sliceKb }));
 const MOD_GUESTS = Object.fromEntries(Object.entries(MOD_GUEST_TABLE).map(([b, rows]) => [b, guestRows(rows)]));
-/** `mod` option of a pedal running GP-Snap 1.1 (Prism): scene records up to format 7, guests on WAH, all its settings. */
+/** `mod` option of a pedal running GP-Snap 1.1 (Prism): scene records up to format 8, guests on WAH, all its settings. */
 export const PRISM_MOD = Object.freeze({ version: "1.1.0", guests: { ...MOD_GUESTS, 1: guestRows(WAH_GUEST_TABLE) } });
-/** The same on a GP-200LT: GP-Snap LT 0.4. */
-export const PRISM_LT_MOD = Object.freeze({ ...PRISM_MOD, version: "0.4.0", firmwareTag: "LT18" });
+/** The same on a GP-200LT: GP-Snap LT 0.5. */
+export const PRISM_LT_MOD = Object.freeze({ ...PRISM_MOD, version: "0.5.0", firmwareTag: "LT18" });
 const MOD_DEFAULTS = Object.freeze({ name: "cenas", letter: "C", version: "0.8.4", firmwareTag: "V182", features: 0x7f, guests: MOD_GUESTS });
 
 /** One fxid per block for generated patches (ids seen in an editor-written patch of the RE vectors). */
@@ -751,7 +751,7 @@ export class MockGp200 {
     } catch {
       return ack(MOD_STATUS.CHECKSUM, total);
     }
-    if (rec.format > (m.caps.gestures ? 7 : 4)) return ack(MOD_STATUS.CHECKSUM, total);
+    if (rec.format > (!m.caps.tapDisabled ? 8 : m.caps.gestures ? 7 : 4)) return ack(MOD_STATUS.CHECKSUM, total);
     if (rec.owner !== this.modOwner(slot)) return ack(MOD_STATUS.OWNER, total);
     if (rec.scenes.every((x) => !x) && !rec.pre2 && !rec.momentary) {
       this.#modDelete(slot);

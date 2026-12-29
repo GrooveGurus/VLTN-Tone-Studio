@@ -2,6 +2,14 @@
 
 All notable changes to VLTN Tone Studio. Versions match `app/package.json` and the GitHub Releases. The release workflow copies the section of the version it publishes into the release notes.
 
+## [Unreleased]
+
+### Added
+- **GP-Snap LT 0.5 with Prism, on the GP-200LT, and the current GP-Snap 1.1 on the GP-200** ([GP-Snap](docs/DEVICES.md#gp-snap-the-groovegurus-mod)):
+  - Scenes of a preset whose PRE 2 was moved in the chain can be read and edited. They showed as "Saved by a newer mod". Saving a scene keeps the place of the PRE 2.
+  - The curve of a momentary CTRL (slow or fast) shows with the parameter it moves, and stays when you save a scene. Before, a parameter with a curve wasn't shown. With more than one block on the CTRL the parameter isn't shown, because the pedal no longer moves it.
+  - *Device* has the *CTRL + MIDI* scene footswitches of the GP-200LT.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

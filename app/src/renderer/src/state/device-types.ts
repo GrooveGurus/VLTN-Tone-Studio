@@ -217,7 +217,7 @@ export type DeviceFeature =
   /** GrooveGurus mod: guest effects each block offers */
   | "modGuests";
 
-/** The mod a simulated GP-200 runs: none, GrooveGurus 0.8.4, or GP-Snap with Prism (1.1, LT 0.4). */
+/** The mod a simulated GP-200 runs: none, GrooveGurus 0.8.4, or GP-Snap with Prism (1.1, LT 0.5). */
 export type SimulatedMod = boolean | "prism";
 
 /** Custom firmware the pedal answered for (the GrooveGurus mod's HELLO, gp-200-re RFC-0030). */

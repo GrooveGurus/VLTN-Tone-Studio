@@ -70,9 +70,9 @@ export function ModSettingsPanel({ offline }: { offline: boolean }) {
           <>
             <Choice
               label={t`Scene footswitches`}
-              hint={settings?.sceneFs === "pedal" ? t`Each footswitch keeps its GLOBAL function; A to D play the scenes` : t`CTRL 1-4 above, scenes A to D below`}
+              hint={settings?.sceneFs === "midi" ? t`The footswitches keep their GLOBAL function; the screen shows CTRL 1-4 and scenes A to D for a MIDI controller` : settings?.sceneFs === "pedal" ? t`Each footswitch keeps its GLOBAL function; A to D play the scenes` : t`CTRL 1-4 above, scenes A to D below`}
               value={settings?.sceneFs}
-              options={[["gpsnap", "GP-Snap"], ["pedal", t`Pedal`]]}
+              options={[["gpsnap", "GP-Snap"], ["pedal", t`Pedal`], ...(caps.midiFs ? [["midi", "CTRL + MIDI"] as const] : [])]}
               disabled={disabled}
               onChange={(sceneFs) => void change({ sceneFs })}
             />

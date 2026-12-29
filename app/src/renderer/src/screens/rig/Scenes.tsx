@@ -432,7 +432,7 @@ export function SceneFootswitches({ preset, disabled }: { preset: PresetState; d
   const scene = editing === null ? null : scenes[editing];
 
   const extras = liveExtras({ current: ready ? current : null, editing, momentary });
-  const layout = settings?.sceneFs !== "pedal"; // else each footswitch follows its GLOBAL function, unknown here
+  const layout = !settings || settings.sceneFs === "gpsnap"; // else each footswitch follows its GLOBAL function, unknown here
 
   const pick = (k: number) => {
     if (selected === k) return void leaveScene(); // the scene that plays again: the base, like the pedal

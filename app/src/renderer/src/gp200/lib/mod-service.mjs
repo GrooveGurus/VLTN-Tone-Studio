@@ -8,7 +8,7 @@
 // unsolicited, with the pedal's own seq, and only after a HELLO on the open port.
 //
 // Scene and settings records travel exactly as stored in the pedal's record store; this module also encodes and
-// decodes them (format of gp-200-re src/gpsnap/cenas.py and mods/gp-snap/src/registro.c, versions 1-7).
+// decodes them (format of gp-200-re src/gpsnap/cenas.py and mods/gp-snap/src/registro.c, versions 1-8).
 
 import { concat, readU16, readU32, tlv, u16le, u32le } from "./protocol.mjs";
 
@@ -190,7 +190,7 @@ export function crc32(bytes) {
 // ------------------------------------------------------------------------------------------- scene record
 
 export const SCENE_MAGIC = "GPSC";
-export const SCENE_FORMAT_MAX = 7;
+export const SCENE_FORMAT_MAX = 8;
 export const SCENE_RECORD_MAX = 0x54c;
 export const SCENE_COUNT = 4;
 export const SCENE_NAME = 16;
@@ -210,11 +210,19 @@ const CTRL_SWEEP = 0x2000;
 /** Longest sweep, in tenths of a second. */
 const SWEEP_TIME_MAX = 100;
 /** What a sweep stores of the effect it was chosen on, to tell when the block has another one (firmware `varre_quem`). */
-export const sweepEffect = (fxid) => ((((fxid >>> 24) << 8) ^ fxid) & 0x7fff) | 0x8000;
+export const sweepEffect = (fxid) => ((((fxid >>> 24) << 8) ^ fxid) & 0x1fff) | 0x8000;
+/** Bits 13-14 of a sweep's `effect`: the curve of the way up (GP-Snap LT 0.5); older mods take it for another effect. */
+const SWEEP_CURVES = Object.freeze(["linear", "slow", "fast"]);
+const SWEEP_CURVE_BITS = 0x6000;
+export const sweepCurve = (effect) => SWEEP_CURVES[(effect & SWEEP_CURVE_BITS) >> 13] ?? "linear";
+/** Whether a sweep was chosen on the effect `fxid`, whatever its curve. */
+export const sweepIsOn = (effect, fxid) => (effect & ~SWEEP_CURVE_BITS) === sweepEffect(fxid);
 /** The sweeps a record stores: those of momentary CTRLs. */
 const usedSweeps = (sweeps, momentary) => Array.from({ length: SCENE_CTRLS }, (_, n) => ((momentary >> n) & 1 ? (sweeps?.[n] ?? null) : null));
 const momentaryOf = (ctrl) => ctrl.reduce((m, c, n) => (c & CTRL_MOMENTARY ? m | (1 << n) : m), 0);
 const P2 = Object.freeze({ EXISTS: 1, ENABLED: 2 });
+/** `pre2.after`, bits 2-5 of the PRE 2 flags (format 8): the block it plays after, or this, before every block. */
+export const PRE2_FIRST = BLOCKS;
 
 export class SceneRecordError extends Error {}
 
@@ -222,8 +230,9 @@ export class SceneRecordError extends Error {}
 export const defaultSceneName = (k) => `CENA ${"ABCD"[k]}`;
 
 /**
- * Scene record bytes -> { format, owner, scenes: [scene | null] x 4, pre2: { fxid, enabled, params, ctrl } | null,
+ * Scene record bytes -> { format, owner, scenes: [scene | null] x 4, pre2: { fxid, enabled, params, ctrl, after? } | null,
  * momentary, sweeps? }. `pre2.ctrl` and `momentary` are the base's: bit n = CTRL n + 1 switches the PRE 2 / is momentary.
+ * `pre2.after` is its own place in the chain: the block it plays after, or PRE2_FIRST; left out when it follows the PRE (0).
  * `sweeps` (the base's, and a scene's with its own `ctrl`; left out when there is none): per CTRL 1-4, the parameter that
  * moves while a momentary CTRL is held, { block, slot, time (0.1 s, 0 = off), effect (sweepEffect), bits }, or null.
  * scene: { name, mask, volume, bpm (null = as the base), params: [{ block, slot, bits }], reserve: { [block]: { fxid,
@@ -263,9 +272,10 @@ export function decodeSceneRecord(data) {
   const reserves = {};
   if (format >= 3) {
     const flags = u8();
-    if (flags & ~(P2.EXISTS | P2.ENABLED)) fail("unknown PRE 2 flags");
-    if (flags & P2.EXISTS) rec.pre2 = { fxid: u32(), enabled: (flags & P2.ENABLED) !== 0, params: u32s(SLOTS), ctrl: 0 };
-    else if (flags) fail("PRE 2 enabled without a PRE 2");
+    const after = flags >> 2;
+    if (after > (format >= 8 ? PRE2_FIRST : 0)) fail("unknown PRE 2 flags");
+    if (flags & P2.EXISTS) rec.pre2 = { fxid: u32(), enabled: (flags & P2.ENABLED) !== 0, params: u32s(SLOTS), ctrl: 0, ...(after ? { after } : {}) };
+    else if (flags) fail("PRE 2 enabled or placed without a PRE 2");
     if (format === 5 && !rec.pre2) fail("CTRL of the PRE 2 without a PRE 2");
     if (format >= 5 && rec.pre2) rec.pre2.ctrl = u8();
     if (format >= 6) {
@@ -340,7 +350,7 @@ const isEmptyScene = (s) =>
 
 /**
  * Scene record -> bytes, in the lowest format that holds it (1: plain; 2: reserves; 3: PRE 2; 4: CTRL 1-4 per scene; 5: the
- * PRE 2 on a CTRL; 6: momentary CTRLs; 7: their sweeps), byte-identical to the pedal's writer. Empty scenes are left out (saving a scene equal to the base deletes it).
+ * PRE 2 on a CTRL; 6: momentary CTRLs; 7: their sweeps; 8: the PRE 2's place), byte-identical to the pedal's writer. Empty scenes are left out (saving a scene equal to the base deletes it).
  */
 export function encodeSceneRecord({ owner, scenes = [], pre2 = null, momentary = 0, sweeps = null }) {
   if (!Number.isInteger(owner) || owner < 2 || owner > 257) throw new RangeError(`owner ${owner} is not a preset record (2-257)`);
@@ -362,8 +372,11 @@ export function encodeSceneRecord({ owner, scenes = [], pre2 = null, momentary =
   if (v5 && !pre2) throw new SceneRecordError("a scene puts PRE 2 on a CTRL, but the preset has no PRE 2");
   const baseSweeps = usedSweeps(sweeps, momentary);
   const sceneSweeps = scenes.slice(0, SCENE_COUNT).map((s) => (s?.ctrl ? usedSweeps(s.sweeps, momentaryOf(s.ctrl)) : []));
-  const v7 = [baseSweeps, ...sceneSweeps].some((list) => list.some(Boolean));
-  const v6 = momentary !== 0 || ctrls.some((m) => m & CTRL_MOMENTARY);
+  const after = pre2?.after ?? 0;
+  if (!Number.isInteger(after) || after < 0 || after > PRE2_FIRST) throw new SceneRecordError(`the place of PRE 2 goes from 0 to ${PRE2_FIRST}`);
+  const v8 = after !== 0;
+  const v7 = v8 || [baseSweeps, ...sceneSweeps].some((list) => list.some(Boolean));
+  const v6 = v7 || momentary !== 0 || ctrls.some((m) => m & CTRL_MOMENTARY);
   const v4 = v5 || v6 || ctrls.length > 0;
   const v3 = !!pre2 || scenePre2 || v4;
   const reserveBlocks = Object.keys(reserves).map(Number).sort((a, b) => a - b);
@@ -382,7 +395,7 @@ export function encodeSceneRecord({ owner, scenes = [], pre2 = null, momentary =
   if (v3 && !pre2) body.push(0);
   else if (v3) {
     if (pre2.params.length !== SLOTS) throw new SceneRecordError(`PRE 2 needs ${SLOTS} parameters`);
-    body.push(P2.EXISTS | (pre2.enabled ? P2.ENABLED : 0));
+    body.push(P2.EXISTS | (pre2.enabled ? P2.ENABLED : 0) | (after << 2));
     p32(pre2.fxid);
     pre2.params.forEach(p32);
     if (v5 || v6) body.push((pre2.ctrl ?? 0) & 0xff);
@@ -423,7 +436,7 @@ export function encodeSceneRecord({ owner, scenes = [], pre2 = null, momentary =
     present |= 1 << k;
   });
   if (16 + body.length > SCENE_RECORD_MAX) throw new SceneRecordError(`the scenes take ${16 + body.length} B; a record holds ${SCENE_RECORD_MAX} B`);
-  const format = v7 ? 7 : v6 ? 6 : v5 ? 5 : v4 ? 4 : v3 ? 3 : reserveBlocks.length ? 2 : 1;
+  const format = v8 ? 8 : v7 ? 7 : v6 ? 6 : v5 ? 5 : v4 ? 4 : v3 ? 3 : reserveBlocks.length ? 2 : 1;
   const b = Uint8Array.from(body);
   return concat([Uint8Array.from([0x47, 0x50, 0x53, 0x43, ...u16le(format), ...u16le(owner), ...u16le(b.length), present, 0, ...u32le(crc32(b))]), b]);
 }
@@ -436,8 +449,9 @@ const TAP_TEMPO = Object.freeze(["preset", "global", "disabled"]);
 export const HOLD_TIMES = Object.freeze([1.5, 1, 0.5]);
 /** Output balance, body byte 3: cuts one side by up to this many dB. */
 export const BALANCE_MAX = 20;
-/** Body byte 1: Scene FS, and the tuner style (BOXES chosen, else Matrix; on the LT before 0.4: MATRIX chosen, else Boxes). */
-const AJ = Object.freeze({ PEDAL_FS: 1, MATRIX: 2, BOXES: 4 });
+/** Body byte 1: Scene FS (MIDI, on the LT from 0.5, always with PEDAL_FS), and the tuner style (BOXES chosen, else Matrix; on the LT before 0.4: MATRIX chosen, else Boxes). */
+const AJ = Object.freeze({ PEDAL_FS: 1, MATRIX: 2, BOXES: 4, MIDI_FS: 8 });
+const SCENE_FS = Object.freeze({ gpsnap: 0, pedal: AJ.PEDAL_FS, midi: AJ.PEDAL_FS | AJ.MIDI_FS });
 const SETTINGS_HEADER = 16;
 /** Body sizes by record version: 1 = the GP-200's; 2 and 3 = the LT's, with its MIDI CCs after the shared 4 bytes. */
 const SETTINGS_BODY = Object.freeze({ 1: 4, 2: 16, 3: 20 });
@@ -459,7 +473,7 @@ export function decodeSettingsRecord(data, { boxesDefault = false } = {}) {
   const balance = (body[3] << 24) >> 24;
   return {
     tapTempo: TAP_TEMPO[body[0]],
-    sceneFs: body[1] & AJ.PEDAL_FS ? "pedal" : "gpsnap",
+    sceneFs: body[1] & AJ.MIDI_FS ? "midi" : body[1] & AJ.PEDAL_FS ? "pedal" : "gpsnap",
     holdTime: HOLD_TIMES[body[2]] ?? HOLD_TIMES[0],
     tuner: (boxesDefault ? body[1] & AJ.MATRIX : !(body[1] & AJ.BOXES)) ? "matrix" : "boxes",
     balance: Math.abs(balance) <= BALANCE_MAX ? balance : 0,
@@ -478,7 +492,10 @@ export function encodeSettingsRecord(settings = {}, base = null) {
   };
   const { tapTempo, sceneFs, holdTime, tuner, balance } = settings;
   if (tapTempo !== undefined) body[0] = pick(TAP_TEMPO, tapTempo, "tap tempo");
-  if (sceneFs !== undefined) body[1] = (body[1] & ~AJ.PEDAL_FS) | pick(["gpsnap", "pedal"], sceneFs, "scene footswitches");
+  if (sceneFs !== undefined) {
+    const list = Object.keys(SCENE_FS);
+    body[1] = (body[1] & ~SCENE_FS.midi) | SCENE_FS[list[pick(list, sceneFs, "scene footswitches")]];
+  }
   if (tuner !== undefined) body[1] = (body[1] & ~(AJ.MATRIX | AJ.BOXES)) | [AJ.MATRIX, AJ.BOXES][pick(["matrix", "boxes"], tuner, "tuner")];
   if (holdTime !== undefined) body[2] = pick(HOLD_TIMES, holdTime, "hold time");
   if (balance !== undefined) {
@@ -506,6 +523,8 @@ export function modCaps(hello, device) {
     gestures,
     /** Tuner style and output balance settings (RFC-0026), and the mod's own effects (Cloud) */
     suite,
+    /** Scene FS "CTRL + MIDI", for scenes played from a MIDI controller: only on the LT */
+    midiFs: lt && from(0, 5, 0),
     /** Tap Tempo "Disabled" makes TAP the CTRL 4; in Prism the GLOBAL footswitch function does */
     tapDisabled: !prism,
     /** The tuner is Boxes unless Matrix was chosen; elsewhere the other way round */

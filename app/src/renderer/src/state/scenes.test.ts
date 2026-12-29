@@ -382,7 +382,7 @@ describe("GP-Snap LT with Prism", () => {
   });
 
   it("has what the GP-200's has: settings, Cloud, momentary CTRLs; its footswitches keep their names", async () => {
-    expect(dev().mod).toMatchObject({ label: "GP-Snap LT 0.4.0", caps: { gestures: true, suite: true, tapDisabled: false } });
+    expect(dev().mod).toMatchObject({ label: "GP-Snap LT 0.5.0", caps: { gestures: true, suite: true, midiFs: true, tapDisabled: false } });
     expect(scenes().settings).toMatchObject({ tuner: "matrix", tapTempo: "preset" });
     expect(modelsFor("gp200lt", 9).some((m) => m.fxid === CLOUD)).toBe(true);
     await scenes().edit(0);
@@ -393,6 +393,37 @@ describe("GP-Snap LT with Prism", () => {
     expect(sceneRows(dev().saved!, scene).map((r) => r.parameter)).toEqual(["CTRL 4 (TAP)"]);
     expect(sceneCtrlSwitches("gp200lt")[0]).toBe("PATCH−");
     await scenes().leave();
+  });
+
+  it("reads a format 8 record, and saving a scene keeps the place of the PRE 2 and the curve of a sweep", async () => {
+    const slot = dev().slot!;
+    const { fxid, model } = dev().saved!.blocks[2];
+    const param = model!.params[0];
+    const slow = { block: 2, slot: param.index, time: 15, effect: sweepEffect(fxid) | (1 << 13), bits: floatToBits(param.max) };
+    const pre2 = { fxid: 5, enabled: true, params: Array(15).fill(0), ctrl: 0, after: 8 };
+    const lead = (blocks: number) => decodeSceneRecord(encodeSceneRecord({ owner: 2, scenes: [{ name: "LEAD", ctrl: [CTRL_MOMENTARY | blocks, 0, 0, 0], sweeps: [slow, null, null, null] }] })).scenes;
+    await driver().writeScenes(slot, lead(1 << 2), pre2);
+    await scenes().refresh();
+    expect(scenes().current!.record).toMatchObject({ format: 8, pre2 });
+    const texts = (s: Parameters<typeof sceneRows>[1]) => sceneRows(dev().saved!, s).map((r) => r.now).join();
+    expect(texts(scenes().current!.record!.scenes[0]!)).toMatch(/momentary · DST .* in 1\.5 s \(slow curve\)/);
+    // with two blocks the pedal only switches them
+    expect(texts(lead(0b110)[0]!)).toMatch(/momentary$/);
+
+    await scenes().edit(0);
+    await dev().setVolume(37);
+    await scenes().save(0);
+    const rec = decodeSceneRecord(pedal().modScenes(slot)!);
+    expect(rec).toMatchObject({ format: 8, pre2 });
+    expect(rec.scenes[0]).toMatchObject({ volume: 37, sweeps: [slow, null, null, null] });
+    await scenes().leave();
+  });
+
+  it("changes Scene FS to CTRL + MIDI and back", async () => {
+    await scenes().changeSettings({ sceneFs: "midi" });
+    expect(scenes().settings).toMatchObject({ sceneFs: "midi" });
+    await scenes().changeSettings({ sceneFs: "gpsnap" });
+    expect(scenes().settings).toMatchObject({ sceneFs: "gpsnap", tuner: "matrix" });
   });
 });
 

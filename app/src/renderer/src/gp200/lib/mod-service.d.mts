@@ -83,7 +83,7 @@ export function encodeWriteChunk(total: number, bytes: Bytes): Uint8Array;
 export function crc32(bytes: ArrayLike<number>): number;
 
 export const SCENE_MAGIC: "GPSC";
-export const SCENE_FORMAT_MAX: 6;
+export const SCENE_FORMAT_MAX: 8;
 export const CTRL_PRE2: 0x800;
 export const CTRL_MOMENTARY: 0x1000;
 export const SCENE_CTRLS: 4;
@@ -105,12 +105,17 @@ export interface CtrlSweep {
   slot: number;
   /** Tenths of a second it takes to get there; 0 = off */
   time: number;
-  /** sweepEffect() of the effect it was chosen on; with another one in the block the pedal ignores it */
+  /** sweepEffect() of the effect it was chosen on, plus the curve (sweepCurve); with another one in the block the pedal ignores it */
   effect: number;
   /** f32 bits it moves to */
   bits: number;
 }
 export function sweepEffect(fxid: number): number;
+/** The curve of the way to the value, in a sweep's `effect` */
+export function sweepCurve(effect: number): "linear" | "slow" | "fast";
+/** Whether a sweep (its `effect`) was chosen on the effect `fxid`, whatever its curve */
+export function sweepIsOn(effect: number, fxid: number): boolean;
+export const PRE2_FIRST: 11;
 export interface Scene {
   name: string;
   /** null = as the base */
@@ -133,6 +138,8 @@ export interface ScenePre2 {
   params: number[];
   /** bit n = CTRL n + 1 switches the PRE 2 in the base (format 5) */
   ctrl?: number;
+  /** Its place in the chain (format 8): the block it plays after, or PRE2_FIRST; left out = after the PRE */
+  after?: number;
 }
 export interface SceneRecord {
   format: number;
@@ -150,8 +157,9 @@ export function encodeSceneRecord(rec: { owner: number; scenes?: (Partial<Scene>
 export interface ModSettings {
   /** "disabled": TAP doesn't tap, it is CTRL 4 (ModCaps.tapDisabled) */
   tapTempo: "preset" | "global" | "disabled";
-  /** Scene mode's footswitches: the GP-Snap layout, or each one's GLOBAL function */
-  sceneFs: "gpsnap" | "pedal";
+  /** Scene mode's footswitches: the GP-Snap layout, each one's GLOBAL function, or that with the screen showing what a
+   * MIDI controller plays (ModCaps.midiFs) */
+  sceneFs: "gpsnap" | "pedal" | "midi";
   /** Seconds a footswitch is held */
   holdTime: number;
   tuner: "boxes" | "matrix";
@@ -168,6 +176,8 @@ export interface ModCaps {
   gestures: boolean;
   /** Tuner style and output balance settings, and the mod's own effects (Cloud) */
   suite: boolean;
+  /** Scene FS has "midi" (CTRL + MIDI) */
+  midiFs: boolean;
   /** Tap Tempo has "disabled" */
   tapDisabled: boolean;
   /** The tuner is Boxes unless Matrix was chosen (the LT before 0.4) */

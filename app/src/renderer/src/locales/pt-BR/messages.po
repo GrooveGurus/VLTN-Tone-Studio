@@ -14,7 +14,7 @@ msgstr " ... ({0} bytes)"
 
 #. placeholder {0}: b.code
 #. placeholder {1}: s.time / 10
-#: src/renderer/src/state/scenes-model.ts:136
+#: src/renderer/src/state/scenes-model.ts:137
 msgid " · {0} {name} to {value} in {1} s"
 msgstr " · {0} {name} até {value} em {1} s"
 
@@ -47,7 +47,7 @@ msgstr " · atribuir CC"
 msgid " · cannot play: {0}"
 msgstr " · não pode tocar: {0}"
 
-#: src/renderer/src/state/scenes-model.ts:142
+#: src/renderer/src/state/scenes-model.ts:144
 msgid " · momentary"
 msgstr " · momentâneo"
 
@@ -71,6 +71,10 @@ msgstr " · salvo"
 msgid " (armed)"
 msgstr " (armado)"
 
+#: src/renderer/src/state/scenes-model.ts:137
+msgid " (fast curve)"
+msgstr " (curva rápida)"
+
 #: src/renderer/src/components/write/ConfirmWriteDialog.tsx:190
 msgid " (not needed, the slot is empty)"
 msgstr " (não é necessário, o slot está vazio)"
@@ -78,6 +82,10 @@ msgstr " (não é necessário, o slot está vazio)"
 #: src/renderer/src/screens/song/StageView.tsx:106
 msgid " (resynced)"
 msgstr " (ressincronizado)"
+
+#: src/renderer/src/state/scenes-model.ts:137
+msgid " (slow curve)"
+msgstr " (curva lenta)"
 
 #. placeholder {0}: slot.name
 #: src/renderer/src/screens/tones/SlotPanel.tsx:287
@@ -641,12 +649,12 @@ msgid "{0} MB freed. The next split with it downloads it again."
 msgstr "{0} MB liberados. A próxima separação com ele o baixa de novo."
 
 #. placeholder {0}: b.code
-#: src/renderer/src/state/scenes-model.ts:185
+#: src/renderer/src/state/scenes-model.ts:187
 msgid "{0} model (the block is off in this scene)"
 msgstr "modelo do {0} (o bloco está desligado nesta cena)"
 
 #. placeholder {0}: b.code
-#: src/renderer/src/state/scenes-model.ts:184
+#: src/renderer/src/state/scenes-model.ts:186
 msgid "{0} model (this scene doesn't use the block, and the preset or another scene does)"
 msgstr "modelo do {0} (esta cena não usa o bloco, e o preset ou outra cena usa)"
 
@@ -4902,7 +4910,7 @@ msgstr "CTRL {0}: {1}. Clique para ligar ou desligar seus blocos, como o footswi
 msgid "CTRL 1-4 above, scenes A to D below"
 msgstr "CTRL 1-4 em cima, cenas A a D embaixo"
 
-#: src/renderer/src/state/scenes-model.ts:215
+#: src/renderer/src/state/scenes-model.ts:217
 msgid "CTRL 5-8 assignments (a scene holds CTRL 1-4)"
 msgstr "Atribuições dos CTRL 5-8 (uma cena guarda os CTRL 1-4)"
 
@@ -8909,7 +8917,7 @@ msgstr "nenhum"
 
 #: src/renderer/src/screens/library/Inspector.tsx:495
 #: src/renderer/src/screens/song/MidiClickSettings.tsx:77
-#: src/renderer/src/state/scenes-model.ts:142
+#: src/renderer/src/state/scenes-model.ts:144
 msgid "None"
 msgstr "Nenhum"
 
@@ -13822,6 +13830,10 @@ msgstr "O arquivo está danificado (a ordem da cadeia é inválida)."
 #: src/renderer/src/screens/library/import.ts:27
 msgid "The file is damaged (its checksum doesn't match)."
 msgstr "O arquivo está danificado (o checksum não confere)."
+
+#: src/renderer/src/screens/device/ModSettingsPanel.tsx:73
+msgid "The footswitches keep their GLOBAL function; the screen shows CTRL 1-4 and scenes A to D for a MIDI controller"
+msgstr "Os footswitches mantêm a função da GLOBAL; a tela mostra os CTRL 1-4 e as cenas A a D para um controlador MIDI"
 
 #: src/renderer/src/state/pedal-notices.ts:144
 msgid "The footswitches play scenes A–D. Edits here go into the scene that plays."
